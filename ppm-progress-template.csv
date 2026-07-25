@@ -1,0 +1,21 @@
+section,key,value,value2
+# ==== ความคืบหน้าสิ่งส่งมอบ: value=สถานะ(done/progress/risk/delayed/planned) · value2=% ====
+deliverable,D1,planned,0
+deliverable,D2,planned,0
+deliverable,D3,planned,0
+deliverable,D4,planned,0
+deliverable,D5,planned,0
+deliverable,D6,planned,0
+deliverable,D7,planned,0
+# ==== เดือนรายงาน (1-12) / วันเริ่มโครงการ (YYYY-MM-DD) ====
+meta,current_month,0,
+meta,kickoff,,
+# ==== งบใช้จ่ายจริงสะสม (บาท) ====
+budget,spent,0,
+installment,1,pending,
+installment,2,pending,
+# ==== สมรรถนะที่วัดได้หลังทดสอบภาคสนาม D6/D7 ====
+techkpi,altitude,,
+techkpi,range,,
+techkpi,endurance,,
+techkpi,datarate,,
