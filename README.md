@@ -38,14 +38,27 @@ python3 build_ppm_data.py ppm-progress.csv --budget "งบประมาณ.xl
 
 > หมายเหตุ: NRIIS ไม่มี public API และไฟล์รันแบบ `file://` จึงต้อง **export รายงานจาก NRIIS เป็น CSV แล้วนำเข้า** (สะพานผ่านไฟล์)
 
+## 🗂 โครงสร้างข้อมูล — แหล่งเดียว (single source of truth)
+
+**โค้ดอยู่ที่เดียว ข้อมูลจริงแยกออกมาเป็น overlay ในเครื่อง** (ไม่ต้องมีไฟล์แดชบอร์ด 2 ก๊อป)
+
+- `PPM-Dashboard.html` = โค้ด + **ข้อมูลตัวอย่าง (public-safe)** → commit ขึ้น GitHub ได้ เป็นแหล่งความจริงเดียว
+- `ppm-local.js` = **ข้อมูลจริงส่วนตัว** (ชื่อทีม, ความเห็นผู้ประเมิน) → อยู่ในเครื่องเท่านั้น (`.gitignore`)
+- `ppm-data.js` = **tracking/งบ ที่ generate** จาก `build_ppm_data.py` → อยู่ในเครื่องเท่านั้น (`.gitignore`)
+
+เปิดในเครื่อง = overlay ทับอัตโนมัติ เห็นข้อมูลจริงครบ · push ขึ้นเว็บ = สาธารณะเห็นเฉพาะข้อมูลตัวอย่าง
+ทั้งสอง overlay ใช้ `Object.assign` จึงประกอบกันได้โดยไม่ทับกัน (แก้ `ppm-local.js` มือ, ให้สคริปต์คุมแค่ `ppm-data.js`)
+
 ## 📁 ไฟล์ในโปรเจกต์ / Files
 
-| ไฟล์ | หน้าที่ |
-|---|---|
-| `PPM-Dashboard.html` | แดชบอร์ด (แอปหลัก ไฟล์เดียว) |
-| `build_ppm_data.py` | สร้าง `ppm-data.js` จาก CSV ความก้าวหน้า + Excel งบประมาณ |
-| `ppm-progress-template.csv` | เทมเพลตกรอกความก้าวหน้า |
-| `index.html` | รีไดเรกต์ไป `PPM-Dashboard.html` (สำหรับ GitHub Pages) |
+| ไฟล์ | หน้าที่ | ขึ้น GitHub? |
+|---|---|---|
+| `PPM-Dashboard.html` | แดชบอร์ด (แอป + ข้อมูลตัวอย่าง) | ✅ |
+| `build_ppm_data.py` | สร้าง `ppm-data.js` จาก CSV + Excel งบ | ✅ |
+| `ppm-progress-template.csv` | เทมเพลตกรอกความก้าวหน้า | ✅ |
+| `index.html` | รีไดเรกต์ไป `PPM-Dashboard.html` (Pages) | ✅ |
+| `ppm-local.js` | **ข้อมูลจริงส่วนตัว** (ทีม/ประเด็น) | ❌ local only |
+| `ppm-data.js` | **tracking/งบ ที่ generate** | ❌ local only |
 
 ## 🌐 เผยแพร่เป็นเว็บ (GitHub Pages)
 
