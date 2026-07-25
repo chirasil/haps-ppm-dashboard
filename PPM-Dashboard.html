@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPM Dashboard · UAV-HAPS · บพข. 2569</title>
+<style>
+/* ============ THEME ============ */
+:root{
+  --bg:#eef2f7; --panel:#ffffff; --panel2:#f7f9fc; --ink:#16202e; --ink2:#5a6b7f;
+  --line:#dde5ef; --brand:#0b4f8a; --brand2:#1173c4; --accent:#00a3a3;
+  --green:#1f9d55; --amber:#e08a00; --red:#d33a3a; --grey:#8a97a8;
+  --greenbg:#e4f5ea; --amberbg:#fbeed2; --redbg:#fbe3e3; --greybg:#eceff3; --bluebg:#e3eefa;
+  --shadow:0 1px 3px rgba(16,32,54,.06),0 6px 20px rgba(16,32,54,.06);
+  --radius:14px;
+  --c1:#0b4f8a; --c2:#1173c4; --c3:#00a3a3; --c4:#7a5cd0; --c5:#e08a00; --c6:#9aa7b6;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d141d; --panel:#141d29; --panel2:#0f1722; --ink:#e6edf5; --ink2:#93a3b6;
+    --line:#25313f; --brand:#4aa3e8; --brand2:#3b8fd6; --accent:#2bc4c4;
+    --greenbg:#123222; --amberbg:#332612; --redbg:#341a1a; --greybg:#1b242f; --bluebg:#122436;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0d141d; --panel:#141d29; --panel2:#0f1722; --ink:#e6edf5; --ink2:#93a3b6;
+  --line:#25313f; --brand:#4aa3e8; --brand2:#3b8fd6; --accent:#2bc4c4;
+  --greenbg:#123222; --amberbg:#332612; --redbg:#341a1a; --greybg:#1b242f; --bluebg:#122436;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);
+}
+:root[data-theme=light]{
+  --bg:#eef2f7; --panel:#ffffff; --panel2:#f7f9fc; --ink:#16202e; --ink2:#5a6b7f;
+  --line:#dde5ef; --greenbg:#e4f5ea; --amberbg:#fbeed2; --redbg:#fbe3e3; --greybg:#eceff3; --bluebg:#e3eefa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Sarabun","TH Sarabun New","Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:15.5px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 80px}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
+a{color:var(--brand2)}
+.en{display:none}
+body.lang-en .th{display:none}
+body.lang-en .en{display:inline}
+body.lang-en .en.block{display:block}
+.muted{color:var(--ink2)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+
+/* ============ TOP BAR ============ */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.brandmark{display:flex;align-items:center;gap:12px;flex:1;min-width:280px}
+.logo{width:44px;height:44px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;box-shadow:var(--shadow)}
+.title-h h1{font-size:19px;line-height:1.25}
+.title-h .sub{font-size:12.5px;color:var(--ink2)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--brand2)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ============ CARDS ============ */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card > .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-h h2{font-size:16px}
+.card-h .eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:880px){.g2,.g3{grid-template-columns:1fr}}
+
+/* pills / badges */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-green{background:var(--greenbg);color:var(--green)}
+.p-amber{background:var(--amberbg);color:var(--amber)}
+.p-red{background:var(--redbg);color:var(--red)}
+.p-grey{background:var(--greybg);color:var(--grey)}
+.p-blue{background:var(--bluebg);color:var(--brand2)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.d-green{background:var(--green)}.d-amber{background:var(--amber)}.d-red{background:var(--red)}.d-grey{background:var(--grey)}.d-blue{background:var(--brand2)}
+
+/* ============ HERO FACTS ============ */
+.facts{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+@media(max-width:880px){.facts{grid-template-columns:repeat(2,1fr)}}
+.fact{background:var(--panel);padding:12px 14px}
+.fact .k{font-size:11px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.fact .v{font-size:19px;font-weight:800;margin-top:2px}
+.fact .v small{font-size:12px;font-weight:600;color:var(--ink2)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:880px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
+.kpi .lab{font-size:12px;color:var(--ink2);font-weight:600}
+.kpi .num{font-size:22px;font-weight:800;margin-top:3px;line-height:1}
+.kpi .note{font-size:11.5px;color:var(--ink2);margin-top:5px}
+.kpi .bar{position:absolute;left:0;bottom:0;height:3px;width:100%}
+
+/* health tiles */
+.health{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:880px){.health{grid-template-columns:repeat(2,1fr)}}
+.htile{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--panel2)}
+.htile .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.htile .name{font-size:12.5px;font-weight:700}
+.htile .st{font-size:12px;font-weight:700;margin-top:8px}
+.htile .desc{font-size:11.5px;color:var(--ink2);margin-top:3px}
+
+/* alerts */
+.alert{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:11px;border:1px solid var(--line);margin-bottom:9px;background:var(--panel2)}
+.alert .ico{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
+.a-red .ico{background:var(--red)} .a-amber .ico{background:var(--amber)} .a-blue .ico{background:var(--brand2)} .a-green .ico{background:var(--green)}
+.a-red{border-color:var(--red)} .alert .txt{flex:1}
+.alert .txt b{font-size:13.5px} .alert .txt .d{font-size:12.5px;color:var(--ink2)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);font-weight:700}
+tbody tr:hover{background:var(--panel2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.wt{font-variant-numeric:tabular-nums;color:var(--ink2)}
+select.stsel{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--panel);color:var(--ink)}
+input.pct{width:52px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--panel);color:var(--ink);text-align:right}
+.mini{height:7px;border-radius:4px;background:var(--line);overflow:hidden;min-width:64px}
+.mini>span{display:block;height:100%;border-radius:4px}
+
+/* gantt */
+.gantt{overflow-x:auto}
+.gantt table{min-width:760px}
+.gcell{padding:0;height:26px}
+.gmonth{text-align:center;font-size:11px;color:var(--ink2);font-weight:700;width:6.4%}
+.gbar{height:15px;border-radius:5px;background:linear-gradient(90deg,var(--brand2),var(--accent));position:relative}
+.gact{font-size:12.5px;min-width:230px}
+.gact .o{font-size:11px;color:var(--ink2)}
+.todaycol{background:linear-gradient(var(--red),var(--red));width:2px}
+
+/* svg blocks */
+.svgwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.legend .li{display:flex;align-items:center;gap:8px}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
+
+/* pathway */
+.pathway{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:880px){.pathway{grid-template-columns:1fr 1fr}}
+.pw{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);position:relative}
+.pw h4{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:6px}
+.pw ul{margin:0;padding-left:16px;font-size:12.5px}
+.pw li{margin-bottom:4px}
+.pw .arrow{position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--brand2);font-size:18px;z-index:2}
+@media(max-width:880px){.pw .arrow{display:none}}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:880px){.team{grid-template-columns:1fr}}
+.member{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--panel2)}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.member .nm{font-size:13.5px;font-weight:700}
+.member .rl{font-size:11.5px;color:var(--ink2)}
+.member .alloc{margin-left:auto;text-align:right;font-size:11px;color:var(--ink2)}
+
+/* ppm map */
+.ppmmap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:880px){.ppmmap{grid-template-columns:1fr}}
+.ppmrow{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--panel2)}
+.ppmrow .l{font-size:12.5px;font-weight:700;color:var(--brand2);display:flex;align-items:center;gap:7px}
+.ppmrow .r{font-size:12.5px;color:var(--ink);margin-top:4px}
+
+.issue{border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:9px;background:var(--panel2)}
+.issue .q{font-size:13px;font-weight:600}
+.issue .a{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.issue .foot{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+
+.footnote{font-size:11.5px;color:var(--ink2);margin-top:8px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.controlrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.controlrow label{font-weight:600}
+input[type=range]{accent-color:var(--brand)}
+input[type=date]{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--panel);color:var(--ink)}
+.progring{display:flex;align-items:center;gap:16px}
+.bignum{font-size:34px;font-weight:800;line-height:1}
+
+/* ===== section icons ===== */
+.card-h .hd{display:flex;gap:12px;align-items:flex-start}
+.sec-ico{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--bluebg),var(--panel2));color:var(--brand2);border:1px solid var(--line)}
+.sec-ico svg{width:20px;height:20px}
+svg.ic{width:16px;height:16px;vertical-align:-3px}
+
+/* ===== TRL journey track ===== */
+.trl-track{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.trl-step{flex:1;min-width:96px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;position:relative;background:var(--panel2);overflow:hidden}
+.trl-step .tl{font-size:11px;color:var(--ink2);font-weight:700;letter-spacing:.03em}
+.trl-step .tn{font-size:20px;font-weight:800;margin-top:2px;display:flex;align-items:center;gap:6px}
+.trl-step .td{font-size:11px;color:var(--ink2);margin-top:3px;line-height:1.35}
+.trl-step .tbadge{position:absolute;top:9px;right:10px;font-size:10px;font-weight:700}
+.trl-step.on{border-color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand2)}
+.trl-step .tfill{position:absolute;left:0;bottom:0;height:4px}
+.trl-arrow{align-self:center;color:var(--grey);flex:none}
+.phase-tag{display:inline-flex;gap:5px;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+
+/* ===== deliverable cards ===== */
+.delgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px}
+.delcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2);position:relative;overflow:hidden;transition:border-color .15s}
+.delcard:hover{border-color:var(--brand2)}
+.delcard .accent{position:absolute;left:0;top:0;bottom:0;width:4px}
+.delcard .dtop{display:flex;gap:11px;align-items:center;margin-bottom:9px}
+.delcard .dico{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff}
+.delcard .did{font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.05em}
+.delcard .dtitle{font-size:13px;font-weight:700;line-height:1.3;min-height:34px}
+.delcard .dmeta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.delcard .chip{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink2)}
+.delcard .drow{display:flex;align-items:center;gap:9px;margin-top:9px}
+.delring{flex:none}
+.delcard .dctrl{display:flex;gap:6px;align-items:center;flex:1}
+.delcard select.stsel{flex:1}
+
+/* ===== waterfall / bars ===== */
+.tbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tbar-row .lab{font-size:12px;min-width:150px}
+.tbar-track{flex:1;height:18px;background:var(--line);border-radius:6px;overflow:hidden;position:relative}
+.tbar-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:10.5px;font-weight:700;color:#fff}
+
+/* ===== pathway visual ===== */
+.pw .pw-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;margin-bottom:8px}
+.pw ul.iconlist{list-style:none;padding:0;margin:0}
+.pw ul.iconlist li{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px;font-size:12px;line-height:1.35}
+.pw ul.iconlist li svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--brand2);opacity:.75}
+
+/* ===== gauge cluster ===== */
+.gauge-wrap{display:flex;align-items:center;gap:14px}
+.gaugeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:760px){.gaugeRow{grid-template-columns:1fr}}
+.gcard{border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:10px 12px 12px;text-align:center;position:relative;overflow:hidden}
+.gcard .glab{font-size:13px;font-weight:700}
+.gcard .gsub{font-size:11px;color:var(--ink2);margin-top:1px;min-height:14px}
+.gcard .gtag{position:absolute;top:9px;right:10px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
+.techgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+@media(max-width:880px){.techgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.techgrid{grid-template-columns:1fr}}
+
+/* ===== linear meter (KPI hurdle bars) ===== */
+.kmeter{position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--line)}
+.kmeter>span{position:absolute;left:0;top:0;height:100%}
+.kmeter>i{position:absolute;top:-2px;width:2px;height:10px;background:var(--ink);border-radius:2px}
+.kmeter>i::after{content:attr(data-l);position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:8.5px;color:var(--ink2);white-space:nowrap;font-style:normal}
+.tmeter{display:flex;align-items:center;gap:8px;margin-top:9px}
+.tmeter .tt{flex:1;height:9px;border-radius:5px;background:var(--line);position:relative;overflow:visible}
+.tmeter .tt>span{position:absolute;left:0;top:0;height:100%;border-radius:5px}
+.tmeter .tt>i{position:absolute;top:-3px;width:2px;height:15px;background:var(--ink)}
+</style>
+</head>
+<body class="lang-th">
+<div class="wrap">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brandmark">
+      <div class="logo">HP</div>
+      <div class="title-h">
+        <h1>
+          <span class="th">UAV‑HAPS · แดชบอร์ดบริหารพอร์ตโฟลิโอโครงการ (PPM)</span>
+          <span class="en">UAV‑HAPS · Portfolio Project Management Dashboard</span>
+        </h1>
+        <div class="sub">
+          <span class="th">อากาศยานไร้คนขับเพื่อการจำลองสถานีเครือข่ายการสื่อสารระดับสูง · บพข. ปีงบประมาณ 2569</span>
+          <span class="en">UAV for Simulation of HAPS Communication Networks · PMUC FY2026 (2569)</span>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="langBtn">EN / ไทย</button>
+      <button class="btn" id="themeBtn">◐ ธีม</button>
+      <button class="btn" id="resetBtn">↺ รีเซ็ตข้อมูล</button>
+    </div>
+  </div>
+
+  <!-- HERO FACTS -->
+  <div class="facts" style="margin-bottom:16px">
+    <div class="fact"><div class="k">Sponsor</div><div class="v">บพข. <small>(PMUC)</small></div></div>
+    <div class="fact"><div class="k"><span class="th">ระยะเวลา</span><span class="en">Duration</span></div><div class="v">12 <small><span class="th">เดือน</span><span class="en">months</span></small></div></div>
+    <div class="fact"><div class="k"><span class="th">งบประมาณรวม</span><span class="en">Total budget</span></div><div class="v">8.899 <small><span class="th">ล้านบาท</span><span class="en">M฿</span></small></div></div>
+    <div class="fact"><div class="k">TRL / SRL</div><div class="v">4 → 7</div></div>
+    <div class="fact"><div class="k"><span class="th">สถานะ</span><span class="en">Stage gate</span></div><div class="v" style="font-size:14px;color:var(--amber)"><span class="th">รออนุมัติ</span><span class="en">Approval</span></div></div>
+    <div class="fact"><div class="k"><span class="th">หัวหน้าโครงการ</span><span class="en">PI</span></div><div class="v" style="font-size:13px">ผศ.ดร.จิรศิลป์ จยาวรรณ</div></div>
+  </div>
+
+  <!-- STRATEGIC ALIGNMENT -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">การเชื่อมโยงเชิงกลยุทธ์</span><span class="en">Strategic Alignment</span></div>
+      <h2><span class="th">พอร์ตโฟลิโอ → โครงการ → คุณค่า</span><span class="en">Portfolio → Project → Value</span></h2></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;margin-bottom:14px">
+      <span class="pill p-blue">P7 (S1) <span class="th" style="margin-left:4px">ยานยนต์ไฟฟ้า&amp;เทคโนโลยีเกี่ยวเนื่อง</span></span>
+      <span class="muted">›</span>
+      <span class="pill p-blue">F6 <span class="th" style="margin-left:4px">แผนงานหลัก</span></span>
+      <span class="muted">›</span>
+      <span class="pill p-blue"><span class="th">แผนงานระบบคมนาคมแห่งอนาคต&amp;ระบบราง</span><span class="en">Future Transport &amp; Rail</span></span>
+      <span class="muted">›</span>
+      <span class="pill p-green">KR1 F6 <span style="margin-left:4px">2,750 <span class="th">ลบ.</span><span class="en">M฿</span> (2566–2570)</span></span>
+      <span class="muted">›</span>
+      <span class="pill p-grey"><span class="th">โครงการนี้</span><span class="en">This project</span></span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">NPV (5 <span class="th">ปี</span><span class="en">yr</span>)</div><div class="num">40.1<span style="font-size:13px"> M฿</span></div><div class="note">@ 10% discount</div><div class="bar" style="background:var(--green)"></div></div>
+      <div class="kpi"><div class="lab">BCR (5 <span class="th">ปี</span><span class="en">yr</span>)</div><div class="num">3.84×</div><div class="note">BCR 3 <span class="th">ปี</span><span class="en">yr</span> = 2.08×</div><div class="bar" style="background:var(--brand2)"></div></div>
+      <div class="kpi"><div class="lab">IRR (5 <span class="th">ปี</span><span class="en">yr</span>)</div><div class="num">110.5%</div><div class="note">IRR 3 <span class="th">ปี</span><span class="en">yr</span> = 77.1%</div><div class="bar" style="background:var(--accent)"></div></div>
+      <div class="kpi"><div class="lab"><span class="th">คืนทุน</span><span class="en">Payback</span></div><div class="num">2.6<span style="font-size:13px"> <span class="th">ปี</span><span class="en">yr</span></span></div><div class="note"><span class="th">มูลค่าตลาด ≥30 ลบ./5ปี</span><span class="en">≥30M฿ / 5yr</span></div><div class="bar" style="background:var(--c4)"></div></div>
+      <div class="kpi"><div class="lab"><span class="th">ยกระดับ TRL</span><span class="en">TRL uplift</span></div><div class="num">+3</div><div class="note">TRL4 → TRL7 → TRL9</div><div class="bar" style="background:var(--amber)"></div></div>
+    </div>
+  </div>
+
+  <!-- MONITORING CONTROL -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">ศูนย์ติดตามและประเมินผล</span><span class="en">Monitoring &amp; Evaluation</span></div>
+      <h2><span class="th">ภาพรวมสุขภาพโครงการ (RAG)</span><span class="en">Project Health Overview (RAG)</span></h2></div>
+    </div>
+
+    <div class="controlrow" style="margin-bottom:16px">
+      <label><span class="th">วันเริ่มโครงการ (Kickoff):</span><span class="en">Kickoff date:</span></label>
+      <input type="date" id="kickoff">
+      <span style="flex:1"></span>
+      <label><span class="th">เดือนปัจจุบัน (Data date):</span><span class="en">Current month:</span></label>
+      <input type="range" id="curMonth" min="0" max="12" step="1" value="0" style="width:180px">
+      <b id="curMonthLbl">M0 · <span class="th">ยังไม่เริ่ม</span><span class="en">not started</span></b>
+    </div>
+
+    <div class="gaugeRow" id="gaugeRow"></div>
+
+    <div class="health" id="healthTiles"></div>
+  </div>
+
+  <!-- TECHNICAL TARGET KPIs -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">ตัวชี้วัดสมรรถนะ</span><span class="en">Technical KPIs</span></div>
+      <h2><span class="th">เกจสมรรถนะเป้าหมายทางเทคนิค</span><span class="en">Target Performance Gauges</span></h2></div>
+      <span class="small muted"><span class="th">เขียว = ผ่านเกณฑ์ · เข็ม = ค่าออกแบบ · หมุด = ขั้นต่ำ</span><span class="en">green = pass · needle = design · pin = minimum</span></span>
+    </div>
+    <div class="techgrid" id="techGrid"></div>
+    <div class="footnote"><span class="th">ค่าเป้าหมายการออกแบบจากข้อเสนอ (ข้อ 2.3 วัตถุประสงค์ SMART และคุณลักษณะต้นแบบ) — จะปรับเป็นค่าที่วัดได้จริงเมื่อทดสอบภาคสนาม (D6/D7)</span><span class="en">Design targets from the proposal (§2.3 SMART objectives &amp; prototype spec) — to be replaced by measured values after field tests (D6/D7).</span></div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">การแจ้งเตือน</span><span class="en">Alerts</span></div>
+      <h2><span class="th">สัญญาณเตือนสถานะ (Rule‑based)</span><span class="en">Status Alerts (rule‑based)</span></h2></div>
+    </div>
+    <div id="alerts"></div>
+  </div>
+
+  <!-- DELIVERABLES -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">ขอบเขต · ผลผลิต · สิ่งส่งมอบ</span><span class="en">Scope · Outputs · Deliverables</span></div>
+      <h2><span class="th">ทะเบียนสิ่งส่งมอบ (Deliverable Register)</span><span class="en">Deliverable Register</span></h2></div>
+      <span class="small muted"><span class="th">แก้สถานะ/ % ได้ — บันทึกอัตโนมัติ</span><span class="en">Editable status / % — auto‑saved</span></span>
+    </div>
+    <div class="delgrid" id="delGrid"></div>
+    <div class="footnote" style="margin-top:14px"><span class="th">น้ำหนักมาจากสัดส่วน “ร้อยละของกิจกรรม” ในแผนการดำเนินงาน (ข้อ 3.1) รวม 100% · สิ่งส่งมอบทั้งหมดต้องนำเข้า NRIIS หมวด “ผลผลิตที่คาดว่าจะได้รับ”</span><span class="en">Weights = the “% of activity” column in the work‑plan (§3.1), summing to 100%. All outputs are entered into NRIIS under “expected outputs”.</span></div>
+  </div>
+
+  <!-- GANTT -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">ตารางเวลา · ระยะเวลา · Stage Gate</span><span class="en">Timeline · Schedule · Stage Gates</span></div>
+      <h2><span class="th">แผนงานราย 12 เดือน (Gantt)</span><span class="en">12‑Month Work Plan (Gantt)</span></h2></div>
+      <span class="small muted"><span class="th">━ = แผน · เส้นแดง = เดือนปัจจุบัน</span><span class="en">bars = plan · red line = current month</span></span>
+    </div>
+    <div class="small" style="font-weight:700;margin-bottom:9px"><span class="th">เส้นทางยกระดับเทคโนโลยี (TRL Journey)</span><span class="en">Technology Readiness Journey</span></div>
+    <div class="trl-track" id="trlTrack"></div>
+    <div class="divider"></div>
+    <div class="gantt"><table id="ganttTable"></table></div>
+    <div class="divider"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:12.5px">
+      <span class="th" style="font-weight:700">งวดเบิกจ่าย:</span><span class="en" style="font-weight:700">Disbursement gates:</span>
+      <span class="pill p-blue"><span class="th">งวดที่ 1 · ~เดือน 6</span><span class="en">Installment 1 · ~M6</span></span>
+      <span class="pill p-blue"><span class="th">งวดที่ 2 · เดือน 12 (ปิดโครงการ)</span><span class="en">Installment 2 · M12 (closeout)</span></span>
+      <span class="muted th">| Overhead จ่ายงวดสุดท้าย</span><span class="muted en">| Overhead paid in final installment</span>
+    </div>
+  </div>
+
+  <!-- S-CURVE + BUDGET -->
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-h"><div><div class="eyebrow"><span class="th">เส้นโค้ง S (แผน vs จริง)</span><span class="en">S‑Curve (plan vs actual)</span></div>
+        <h2><span class="th">ความคืบหน้าสะสม</span><span class="en">Cumulative progress</span></h2></div></div>
+      <div class="svgwrap">
+        <svg id="scurve" width="100%" height="230" viewBox="0 0 460 230" style="max-width:520px"></svg>
+      </div>
+      <div class="legend" style="flex-direction:row;gap:18px;margin-top:6px">
+        <span class="li"><span class="sw" style="background:var(--grey)"></span><span class="th">แผน</span><span class="en">Planned</span></span>
+        <span class="li"><span class="sw" style="background:var(--brand)"></span><span class="th">จริง</span><span class="en">Actual</span></span>
+        <span class="li"><span class="sw" style="background:var(--red)"></span><span class="th">เดือนปัจจุบัน</span><span class="en">Now</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><div class="eyebrow"><span class="th">ต้นทุน · แหล่งทุน</span><span class="en">Cost · Funding</span></div>
+        <h2><span class="th">โครงสร้างงบประมาณ</span><span class="en">Budget structure</span></h2></div></div>
+      <div class="svgwrap">
+        <svg id="donut" width="150" height="150" viewBox="0 0 150 150"></svg>
+        <div class="legend" id="fundLegend"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="small" style="margin-bottom:6px;font-weight:700"><span class="th">สัดส่วนหมวดค่าใช้จ่าย (โดยประมาณ)</span><span class="en">Cost by category (approx.)</span></div>
+      <div id="catBars"></div>
+      <div class="divider"></div>
+      <div class="small" style="margin-bottom:8px;font-weight:700"><span class="th">การปรับลดงบประมาณ (ตามข้อเสนอแนะ 3 ฝ่าย)</span><span class="en">Budget reduction (per 3‑party review)</span></div>
+      <svg id="waterfall" width="100%" height="118" viewBox="0 0 520 118" style="max-width:560px"></svg>
+      <div class="footnote"><span class="th">งบเดิม 11,466,400 → ปรับใหม่ 8,899,000 บาท (ลดลง 2,567,400 ตามข้อเสนอแนะ 3 ฝ่าย)</span><span class="en">Revised from 11,466,400 → 8,899,000 ฿ (−2,567,400) per 3‑party review.</span></div>
+    </div>
+  </div>
+
+  <!-- BENEFITS PATHWAY -->
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow"><span class="th">การส่งมอบคุณค่า</span><span class="en">Benefits Realization</span></div>
+      <h2><span class="th">เส้นทางผลกระทบ: Input → Output → Outcome → Impact</span><span class="en">Impact Pathway: Input → Output → Outcome → Impact</span></h2></div></div>
+    <div class="pathway" id="pathway"></div>
+    <div class="divider"></div>
+    <div class="small" style="font-weight:700;margin-bottom:8px"><span class="th">การวิเคราะห์ความคุ้มค่า 5 ปี (Benefit vs Cost)</span><span class="en">5‑Year Benefit vs Cost</span></div>
+    <div class="svgwrap"><svg id="benefitChart" width="100%" height="180" viewBox="0 0 560 180" style="max-width:640px"></svg></div>
+  </div>
+
+  <!-- BURN-RATE + RISK INDEX -->
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="eyebrow"><span class="th">การเบิกจ่ายงบประมาณ</span><span class="en">Budget disbursement</span></div>
+        <h2><span class="th">Burn‑rate: ใช้จ่ายจริง vs แผน</span><span class="en">Burn‑rate: actual vs plan</span></h2></div>
+      </div>
+      <div class="controlrow" style="margin-bottom:14px">
+        <label><span class="th">งบใช้จ่ายจริงสะสม (บาท):</span><span class="en">Actual spend to date (฿):</span></label>
+        <input type="number" id="spentInput" min="0" step="10000" style="width:132px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:4px 7px;background:var(--panel);color:var(--ink)">
+        <span class="small muted">/ 8,899,000</span>
+      </div>
+      <div class="gaugeRow" id="burnGauges" style="grid-template-columns:1fr 1fr;margin-bottom:14px"></div>
+      <div class="small" style="font-weight:700;margin-bottom:8px"><span class="th">สถานะการเบิกจ่ายราย งวด</span><span class="en">Installment status</span></div>
+      <div id="installments"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div><div class="eyebrow"><span class="th">ดัชนีความเสี่ยงรวม</span><span class="en">Composite Risk</span></div>
+        <h2><span class="th">เข็มความเสี่ยงรวม (Risk Index)</span><span class="en">Risk Index gauge</span></h2></div>
+      </div>
+      <div id="riskCard"></div>
+    </div>
+  </div>
+
+  <!-- GOVERNANCE / 3-PARTY -->
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow"><span class="th">ธรรมาภิบาล · ความเสี่ยง · ประเด็นค้าง</span><span class="en">Governance · Risks · Issues</span></div>
+      <h2><span class="th">ตารางสรุป 3 ฝ่าย (ผู้ให้ทุน · นักวิจัย · ผลการแก้ไข)</span><span class="en">3‑Party Review Log</span></h2></div>
+      <span class="pill p-amber"><span class="th">รอผู้ให้ทุนยืนยัน</span><span class="en">awaiting funder sign‑off</span></span>
+    </div>
+    <div id="issues"></div>
+    <div class="alert a-blue" style="margin-top:4px">
+      <div class="ico">✉</div>
+      <div class="txt"><b><span class="th">กำหนดส่งเอกสารแก้ไข (WORD/PDF): พฤหัสบดี 4 มิ.ย. 2569</span><span class="en">Revision submission due: Thu 4 Jun 2026</span></b>
+      <div class="d">→ [อีเมลผู้ประสานงาน / coordinator email] · <span class="th">พร้อม (1) ชี้แจงตาราง 3 ฝ่าย (2) ปรับแก้ข้อเสนอ (3) ส่งไฟล์ทั้งหมด</span><span class="en">(1) 3‑party responses (2) revised proposal (3) all files</span></div></div>
+    </div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow"><span class="th">ทรัพยากรบุคคล</span><span class="en">Resources</span></div>
+      <h2><span class="th">คณะผู้วิจัย &amp; การจัดสรรเวลา</span><span class="en">Research Team &amp; Allocation</span></h2></div>
+      <span class="small muted"><span class="th">%เวลา · %ความรับผิดชอบ</span><span class="en">%time · %responsibility</span></span></div>
+    <div class="team" id="team"></div>
+  </div>
+
+  <!-- PPM PRINCIPLES MAP -->
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow"><span class="th">กรอบอ้างอิง</span><span class="en">Reference</span></div>
+      <h2><span class="th">หลักการ PPM ↔ การประยุกต์กับโครงการนี้</span><span class="en">PPM Principles ↔ Applied to this project</span></h2></div></div>
+    <div class="ppmmap" id="ppmmap"></div>
+    <div class="footnote"><span class="th">PPM (Portfolio Project Management) จัดการโครงการเป็น “พอร์ตการลงทุน” — มองผ่านเลนส์ คุณค่าเชิงกลยุทธ์ · การส่งมอบคุณค่า · ขอบเขต · เวลา · ต้นทุน · ความเสี่ยง · ทรัพยากร · ธรรมาภิบาล/Stage‑gate · การรายงานสถานะ (RAG) แดชบอร์ดนี้ map แต่ละเลนส์เข้ากับข้อมูลจริงในข้อเสนอ rev4, ตารางค่าใช้จ่าย และตาราง 3 ฝ่าย rev3</span>
+    <span class="en block">PPM manages projects as an investment portfolio — through the lenses of strategic value, benefits realization, scope, time, cost, risk, resources, governance/stage‑gates and RAG status reporting. This dashboard maps each lens to the actual data in proposal rev4, the budget sheet, and the 3‑party review rev3.</span></div>
+  </div>
+
+  <!-- DATA CONNECTION -->
+  <div class="card">
+    <div class="card-h">
+      <div><div class="eyebrow"><span class="th">การเชื่อมต่อข้อมูลจริง</span><span class="en">Data Connection</span></div>
+      <h2><span class="th">เชื่อมข้อมูลจาก Excel / NRIIS เมื่อโครงการเริ่มเดินจริง</span><span class="en">Connect real data from Excel / NRIIS</span></h2></div>
+      <span class="pill" id="srcBadge"></span>
+    </div>
+    <div class="controlrow" style="gap:10px;margin-bottom:14px">
+      <button class="btn primary" id="importBtn">📥 <span class="th">นำเข้าไฟล์ (CSV/JSON)</span><span class="en">Import file (CSV/JSON)</span></button>
+      <input type="file" id="importFile" accept=".csv,.json,.txt" style="display:none">
+      <button class="btn" id="tmplBtn">⬇ <span class="th">ดาวน์โหลดเทมเพลต CSV</span><span class="en">Download CSV template</span></button>
+      <button class="btn" id="exportBtn">⬆ <span class="th">ส่งออกสถานะปัจจุบัน (JSON)</span><span class="en">Export state (JSON)</span></button>
+      <button class="btn" id="useFileBtn">🗎 <span class="th">ใช้ข้อมูลจากไฟล์</span><span class="en">Use file data</span></button>
+    </div>
+    <div class="small muted" style="margin-bottom:14px"><span class="th">หรือ <b>ลากไฟล์มาวาง</b> บนหน้านี้ได้เลย · ลำดับความสำคัญข้อมูล: การแก้ในหน้า (บันทึกไว้) › ไฟล์ <code>ppm-data.js</code> › ค่าตั้งต้นจากข้อเสนอ</span>
+      <span class="en">Or <b>drag &amp; drop</b> a file onto the page · precedence: in‑page edits (saved) › <code>ppm-data.js</code> file › proposal defaults</span></div>
+
+    <div class="small" style="font-weight:700;margin-bottom:8px"><span class="th">การแมปข้อมูลกับรายงาน NRIIS / บพข.</span><span class="en">Mapping to NRIIS / PMUC reports</span></div>
+    <div style="overflow-x:auto"><table style="font-size:12.5px">
+      <thead><tr>
+        <th><span class="th">ช่องในแดชบอร์ด</span><span class="en">Dashboard field</span></th>
+        <th><span class="th">มาจาก NRIIS / เอกสาร</span><span class="en">Source in NRIIS / docs</span></th>
+        <th><span class="th">คีย์ในไฟล์นำเข้า</span><span class="en">Import key</span></th>
+      </tr></thead>
+      <tbody id="mapRows"></tbody>
+    </table></div>
+    <div class="footnote"><span class="th">ขั้นตอน: (1) ส่งออกรายงานความก้าวหน้า/การเบิกจ่ายจาก NRIIS หรือกรอกไฟล์งบ Excel → (2) รัน <code>python3 build_ppm_data.py ppm-progress.csv --budget "งบประมาณ HAPS (1).xlsx"</code> เพื่อสร้าง <code>ppm-data.js</code> ข้างไฟล์นี้ หรือกด “นำเข้าไฟล์” แล้วเลือก CSV → (3) แดชบอร์ดอัปเดตเข็ม/มิเตอร์/กราฟทั้งหมดอัตโนมัติ</span>
+      <span class="en block">Flow: (1) export the progress/disbursement report from NRIIS, or fill the budget Excel → (2) run <code>python3 build_ppm_data.py ppm-progress.csv --budget "…​.xlsx"</code> to emit <code>ppm-data.js</code> beside this file, or use “Import file” with a CSV → (3) all gauges/meters/charts update automatically.</span></div>
+  </div>
+
+  <div class="small muted" style="text-align:center;margin-top:10px">
+    <span class="th">แหล่งข้อมูล: PMUC อากาศยานไร้คนขับสถานีเครือข่าย rev4.docx · งบประมาณ HAPS.xlsx · แบบฟอร์ม 3 ฝ่าย อ.จิรศิลป์ rev3.docx — จัดทำ 24 ก.ค. 2569</span>
+    <span class="en block">Sources: proposal rev4, budget sheet, 3‑party form rev3 — generated 24 Jul 2026</span>
+  </div>
+
+</div>
+
+<!-- optional real-data override generated by build_ppm_data.py (safe if absent) -->
+<script src="ppm-data.js" onerror="void 0"></script>
+<script>
+/* ============================ DATA ============================ */
+const DATA = {
+  activities: [
+    {id:"D1", th:"รายงานการออกแบบและวิเคราะห์ระบบ (System Design Report)", en:"System Design Report (UAV + comms)",
+      qty:"1 ฉบับ", owner:"มจธ.", ownerEn:"KMUTT", mS:1, mE:3, w:10, trl:"TRL 4"},
+    {id:"D2", th:"โครงสร้างอากาศยานจากวัสดุคอมโพสิท (UAV Airframe)", en:"UAV Airframe (composite)",
+      qty:"1 ชิ้น", owner:"มจธ.", ownerEn:"KMUTT", mS:1, mE:5, w:15, trl:"TRL 5"},
+    {id:"D3", th:"ระบบควบคุมการบินอัตโนมัติ + Autopilot (Flight Control System)", en:"Flight Control System + Autopilot",
+      qty:"1 ระบบ", owner:"มจธ.", ownerEn:"KMUTT", mS:3, mE:5, w:15, trl:"TRL 5"},
+    {id:"D4", th:"Communication Payload อเนกประสงค์ (UHF/LoRaWAN/SDR/Camera) ส่ง‑รับ ≥5 กม.", en:"Versatile Communication Payload (≥5 km)",
+      qty:"1 ชุด", owner:"Innova", ownerEn:"Innova", mS:6, mE:10, w:20, trl:"TRL 5‑6"},
+    {id:"D5", th:"ต้นแบบ UAV‑HAPS บูรณาการ บิน ≥0.8 กม. ต่อเนื่อง ≥30 นาที", en:"Integrated UAV‑HAPS Prototype (≥0.8 km, ≥30 min)",
+      qty:"1 ระบบ", owner:"มจธ.", ownerEn:"KMUTT", mS:6, mE:10, w:15, trl:"TRL 6"},
+    {id:"D6", th:"รายงานผลการทดสอบการบินและสมรรถนะระบบสื่อสาร", en:"Flight & comms performance test report",
+      qty:"1 ฉบับ", owner:"สนามทดสอบ ปทุมธานี", ownerEn:"Test range, Pathum Thani", mS:11, mE:11, w:15, trl:"TRL 6‑7"},
+    {id:"D7", th:"รายงานฉบับสมบูรณ์ — ทดสอบ 0.8 กม. ครอบคลุม ≥5 กม.", en:"Final report — 0.8 km ops, ≥5 km coverage",
+      qty:"1 ระบบ", owner:"สนามทดสอบ ปทุมธานี", ownerEn:"Test range, Pathum Thani", mS:11, mE:12, w:10, trl:"TRL 7"}
+  ],
+  funding: [
+    {th:"บพข. (in cash)", en:"PMUC (in cash)", val:6575800, color:"var(--c1)"},
+    {th:"Innova — in cash", en:"Innova — in cash", val:1161600, color:"var(--c3)"},
+    {th:"Innova — in kind", en:"Innova — in kind", val:1161600, color:"var(--c5)"}
+  ],
+  categories: [ /* approx share, from budget sheet */
+    {th:"1. ค่าตอบแทนคณะผู้วิจัย", en:"1. Researcher compensation", pct:15.7, color:"var(--c1)"},
+    {th:"2. ค่าจ้าง (ผู้ช่วยวิจัย)", en:"2. Hired research staff", pct:17.3, color:"var(--c2)"},
+    {th:"3. ค่าวัสดุวิทยาศาสตร์", en:"3. Scientific materials", pct:14.8, color:"var(--c3)"},
+    {th:"4. ค่าจัดทำต้นแบบ", en:"4. Prototyping", pct:19.0, color:"var(--c4)"},
+    {th:"5. ค่าใช้สอย (จ้างเหมา/ทดสอบ)", en:"5. Subcontract & testing", pct:24.1, color:"var(--c5)"},
+    {th:"6. ค่าอุดหนุนสถาบัน (Overhead)", en:"6. Institutional overhead", pct:9.1, color:"var(--c6)"}
+  ],
+  benefits: [ /* year, benefit, cost (baht) */
+    {y:0, b:0,        c:5013000},
+    {y:1, b:3000000,  c:1500000},
+    {y:2, b:8000000,  c:2000000},
+    {y:3, b:15000000, c:2500000},
+    {y:4, b:22000000, c:3000000},
+    {y:5, b:30000000, c:3500000}
+  ],
+  pathway: {
+    input:{th:["ทุนวิจัย บพข. (in cash) 6.58 ลบ.","หน่วยงานร่วมทุน Innova 2.32 ลบ. (cash+in‑kind)","ทีมวิจัย KMUTT 6 คน + Innova/ALT"],
+            en:["PMUC grant (cash) 6.58M฿","Innova co‑funding 2.32M฿ (cash+in‑kind)","KMUTT 6‑person team + Innova/ALT"]},
+    output:{th:["ต้นแบบ UAV‑HAPS ระดับ TRL 7 บิน ≥0.8 กม.","Versatile Comm Payload ครอบคลุม ≥5 กม.","องค์ความรู้ + กำลังคนวิจัย UAV‑HAPS"],
+            en:["UAV‑HAPS prototype at TRL 7, ≥0.8 km","Versatile comm payload, ≥5 km coverage","New know‑how + trained researchers"]},
+    outcome:{th:["ผู้ใช้: Innova, ภาคทหาร, ผู้ให้บริการโทรคมนาคม","ถ่ายทอดเทคโนโลยี มหาวิทยาลัย → เอกชน (TRL7→9)","รายได้/สิทธิบัตร/บริการ ~15–30 ลบ. ใน 3 ปี"],
+            en:["Users: Innova, defense, telecom operators","Tech transfer university → industry (TRL7→9)","Revenue/IP/services ~15–30M฿ in 3 yrs"]},
+    impact:{th:["ลดช่องว่างการสื่อสารพื้นที่ห่างไกล","ยกระดับความมั่นคง + อุตสาหกรรมการบิน/โทรคมนาคมไทย","ผลกระทบเศรษฐกิจ ≥30 ลบ. ใน 5 ปี"],
+            en:["Close the rural connectivity gap","National security + Thai aerospace/telecom industry","Economic impact ≥30M฿ in 5 yrs"]}
+  },
+  issues: [
+    {q_th:"ข้อเสนอแนะด้านการคำนวณค่าตอบแทนบุคลากรให้เป็นไปตามเกณฑ์ผู้ให้ทุน (ตัวอย่าง)",
+     q_en:"Align personnel compensation with funder rules (example)",
+     a_th:"ปรับแก้ตามเกณฑ์เรียบร้อย", a_en:"Adjusted per rules",
+     status:"fixed"},
+    {q_th:"ข้อเสนอแนะด้านการปรับโครงสร้างทีมผู้ช่วยวิจัย (ตัวอย่าง)",
+     q_en:"Adjust research‑assistant staffing (example)",
+     a_th:"ปรับตามข้อเสนอแนะแล้ว", a_en:"Adjusted as advised",
+     status:"fixed"},
+    {q_th:"ข้อเสนอแนะด้านการจัดหมวดรายการงบประมาณ (ตัวอย่าง)",
+     q_en:"Reclassify a budget line item (example)",
+     a_th:"ปรับหมวดตามข้อเสนอแนะแล้ว", a_en:"Reclassified as advised",
+     status:"fixed"},
+    {q_th:"ข้อเสนอแนะด้านการปรับกรอบวงเงินงบประมาณ (ตัวอย่าง)",
+     q_en:"Revise the total budget envelope (example)",
+     a_th:"ปรับกรอบงบประมาณและจัดทำฉบับแก้ไขแล้ว", a_en:"Budget revised; final version prepared",
+     status:"fixed"}
+  ],
+  team: [
+    {nm:"ผศ.ดร.จิรศิลป์ จยาวรรณ", role_th:"หัวหน้าโครงการ · โทรคมนาคม/สื่อสารไร้สาย", role_en:"PI · Telecom/wireless", t:10, r:20, org:"KMUTT", c:"var(--c1)"},
+    {nm:"นักวิจัยร่วม 1", role_th:"นักวิจัย · การออกแบบเชิงกล/ยานยนต์", role_en:"Co‑investigator · Mechanical", t:5, r:20, org:"KMUTT", c:"var(--c2)"},
+    {nm:"นักวิจัยร่วม 2", role_th:"นักวิจัย · ประมวลผลสัญญาณ/AI", role_en:"Co‑investigator · DSP/AI", t:40, r:15, org:"KMUTT", c:"var(--c3)"},
+    {nm:"นักวิจัยร่วม 3", role_th:"นักวิจัย · DSP/อิเล็กทรอนิกส์อากาศยาน", role_en:"Co‑investigator · DSP/avionics", t:38, r:15, org:"KMUTT", c:"var(--c4)"},
+    {nm:"นักวิจัยร่วม 4", role_th:"นักวิจัย · วิศวกรรมอวกาศ/โทรคมนาคม", role_en:"Co‑investigator · Aerospace/telecom", t:40, r:10, org:"บริษัทร่วมทุน / Co‑funder", c:"var(--c5)"},
+    {nm:"นักวิจัยร่วม 5", role_th:"นักวิจัย · DSP/อิเล็กทรอนิกส์อากาศยาน", role_en:"Co‑investigator · DSP/avionics", t:25, r:20, org:"KMUTT", c:"var(--c6)"}
+  ],
+  ppm: [
+    {l_th:"1. คุณค่าเชิงกลยุทธ์ (Strategic value)", l_en:"1. Strategic value",
+     r_th:"เชื่อมกับ P7(S1) → F6 → KR1 (2,750 ลบ.) วัดด้วย NPV 40.1 ลบ., BCR 3.84, IRR 110.5%",
+     r_en:"Aligned to P7(S1)→F6→KR1; measured by NPV 40.1M, BCR 3.84, IRR 110.5%"},
+    {l_th:"2. การส่งมอบคุณค่า (Benefits)", l_en:"2. Benefits realization",
+     r_th:"Impact Pathway Input→Output→Outcome→Impact; ผลกระทบเศรษฐกิจ ≥30 ลบ./5 ปี",
+     r_en:"Impact pathway tracked; economic impact ≥30M฿/5yr"},
+    {l_th:"3. ขอบเขต/สิ่งส่งมอบ (Scope)", l_en:"3. Scope/deliverables",
+     r_th:"ทะเบียนสิ่งส่งมอบ 7 รายการ ถ่วงน้ำหนักรวม 100% ผูกกับ TRL",
+     r_en:"7‑item deliverable register, weighted to 100%, tied to TRL"},
+    {l_th:"4. เวลา/ตารางงาน (Time)", l_en:"4. Time/schedule",
+     r_th:"Gantt 12 เดือน + S‑curve แผน vs จริง + ดัชนี SPI",
+     r_en:"12‑month Gantt + plan/actual S‑curve + SPI"},
+    {l_th:"5. ต้นทุน (Cost)", l_en:"5. Cost",
+     r_th:"งบ 8.899 ลบ. 3 แหล่งทุน + 6 หมวด + 2 งวดเบิกจ่าย",
+     r_en:"8.899M฿ across 3 sources, 6 categories, 2 installments"},
+    {l_th:"6. ความเสี่ยง/ประเด็นค้าง (Risk/Issues)", l_en:"6. Risk/issues",
+     r_th:"บันทึก 3 ฝ่าย + สัญญาณเตือนตามกฎ (overdue, gate, ประเด็นค้าง)",
+     r_en:"3‑party log + rule‑based alerts (overdue, gates, open issues)"},
+    {l_th:"7. ทรัพยากร (Resources)", l_en:"7. Resources",
+     r_th:"ทีม 6 คน จัดสรร %เวลา/%ความรับผิดชอบ (รวม 100%)",
+     r_en:"6‑member team, %time/%responsibility (sums to 100%)"},
+    {l_th:"8. ธรรมาภิบาล/Stage‑gate", l_en:"8. Governance/stage‑gate",
+     r_th:"Gate อนุมัติ → งวด 1 (M6) → งวด 2/ปิดโครงการ (M12); Gate TRL 4→5→6→7",
+     r_en:"Approval → installment 1 (M6) → closeout (M12); TRL gates 4→5→6→7"},
+    {l_th:"9. การรายงานสถานะ (RAG)", l_en:"9. Status reporting (RAG)",
+     r_th:"สุขภาพ 6 มิติ (ขอบเขต·เวลา·ต้นทุน·ความเสี่ยง·คุณค่า·ธรรมาภิบาล)",
+     r_en:"6‑dimension RAG health (scope·time·cost·risk·value·governance)"},
+    {l_th:"10. การติดตาม/ประเมินผล (M&E)", l_en:"10. Monitoring & evaluation",
+     r_th:"%คืบหน้าถ่วงน้ำหนัก + KPI เชิงเทคนิค (0.8 กม./5 กม./30 นาที)",
+     r_en:"Weighted % progress + technical KPIs (0.8 km / 5 km / 30 min)"}
+  ]
+};
+
+/* ============================ STATE ============================ */
+const STATUSES = {
+  planned:  {th:"ยังไม่เริ่ม", en:"Not started", cls:"p-grey", dot:"d-grey", pct:0},
+  progress: {th:"กำลังดำเนินการ", en:"In progress", cls:"p-blue", dot:"d-blue"},
+  risk:     {th:"เสี่ยง/ล่าช้า", en:"At risk", cls:"p-amber", dot:"d-amber"},
+  delayed:  {th:"ล่าช้า", en:"Delayed", cls:"p-red", dot:"d-red"},
+  done:     {th:"เสร็จสิ้น", en:"Done", cls:"p-green", dot:"d-green", pct:100}
+};
+const LS_KEY = "ppm_haps_v1";
+let dataSource = "default";               // where the live data came from
+applyPpmOverrides();
+let state = loadState();
+
+/* merge definition overrides supplied by ppm-data.js (window.PPM_DATA) */
+function applyPpmOverrides(){
+  const P = window.PPM_DATA; if(!P) return;
+  ['activities','funding','categories','benefits','team','issues'].forEach(k=>{ if(Array.isArray(P[k])&&P[k].length) DATA[k]=P[k]; });
+  if(P.pathway) DATA.pathway=P.pathway;
+}
+function defaultState(){
+  const del={}; DATA.activities.forEach(a=> del[a.id]={status:"planned",pct:0});
+  return {del, curMonth:0, kickoff:"", lang:"th", theme:"", spent:0, techkpi:{}, released:[]};
+}
+function migrate(s){ const d=defaultState(); d.del=Object.assign(d.del, s.del||{}); return Object.assign(d, s, {del:d.del}); }
+function fromTracking(tr){
+  const st=defaultState();
+  if(tr.curMonth!=null) st.curMonth=+tr.curMonth;
+  if(tr.spent!=null)    st.spent=+tr.spent;
+  if(tr.kickoff)        st.kickoff=tr.kickoff;
+  if(tr.techkpi)        st.techkpi=Object.assign({},tr.techkpi);
+  if(Array.isArray(tr.released)) st.released=tr.released.slice();
+  if(tr.del) Object.keys(tr.del).forEach(id=>{ if(st.del[id]) st.del[id]=Object.assign(st.del[id], tr.del[id]); });
+  return st;
+}
+function loadState(){
+  let s=null; try{ s=JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
+  if(s){ dataSource="localStorage"; return migrate(s); }
+  if(window.PPM_DATA && window.PPM_DATA.tracking){ dataSource="file"; return fromTracking(window.PPM_DATA.tracking); }
+  dataSource="default"; return defaultState();
+}
+function save(){ dataSource="localStorage"; localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/* ============================ COMPUTE ============================ */
+function monthPlan(){ // cumulative planned % by month 0..12
+  const cum = new Array(13).fill(0);
+  for(let m=1;m<=12;m++){
+    let inc=0;
+    DATA.activities.forEach(a=>{
+      const dur=a.mE-a.mS+1;
+      if(m>=a.mS && m<=a.mE) inc += a.w/dur;
+    });
+    cum[m]=cum[m-1]+inc;
+  }
+  cum[12]=100;
+  return cum;
+}
+const PLAN = monthPlan();
+const TOTAL = 8899000;                 // total project budget (฿)
+const INSTALLMENTS=[                    // งวดเบิกจ่าย (total incl. private, ฿)
+  {n:1, m:6,  amt:4449500},
+  {n:2, m:12, amt:4449500}
+];
+function actualPct(){ let s=0; DATA.activities.forEach(a=> s += a.w*(state.del[a.id].pct/100)); return s; }
+function plannedToDate(){ return PLAN[state.curMonth]; }
+function plannedSpend(m){ return PLAN[m]/100*TOTAL; }
+function trlReached(){ return Math.max(4, ...DATA.activities.filter(a=>state.del[a.id].pct>=100).map(a=>parseInt(a.trl.match(/\d+/g).slice(-1)[0]))); }
+function riskIndex(){
+  const started=state.curMonth>0;
+  const prog=actualPct(), plan=PLAN[state.curMonth];
+  const spi= plan>0? prog/plan : null;
+  const delayed=DATA.activities.filter(a=>state.del[a.id].status==='delayed').length;
+  const atrisk =DATA.activities.filter(a=>state.del[a.id].status==='risk').length;
+  const spent=state.spent||0, burnPct=spent/TOTAL*100, cpi=burnPct>0?prog/burnPct:null;
+  const tr=trlReached();
+  const Rsch = !started?35 : spi==null?30 : spi>=1?12 : spi>=0.9?38 : 72;
+  const Rsco = Math.min(100, delayed*28 + atrisk*13 + (started?6:10));
+  const Rcost= spent===0?(started?30:20) : cpi>=0.95?15 : cpi>=0.85?45 : 78;
+  const Rgov = 40;                                   // fixed: 3‑party items fixed, awaiting funder sign‑off
+  const Rtech= {4:62,5:46,6:30,7:15,8:10,9:8}[tr]||62;
+  const Rext = 28;                                   // market / spectrum / regulatory
+  const factors=[
+    {th:'ตารางเวลา',en:'Schedule',v:Rsch,w:.20},
+    {th:'ขอบเขต/สิ่งส่งมอบ',en:'Scope',v:Rsco,w:.18},
+    {th:'ต้นทุน/เบิกจ่าย',en:'Cost / burn',v:Rcost,w:.15},
+    {th:'ธรรมาภิบาล/อนุมัติ',en:'Governance',v:Rgov,w:.15},
+    {th:'เทคโนโลยี (TRL gap)',en:'Technology',v:Rtech,w:.22},
+    {th:'ตลาด/กำกับดูแล',en:'Market / reg.',v:Rext,w:.10}
+  ];
+  return {total: factors.reduce((s,f)=>s+f.v*f.w,0), factors};
+}
+function riskColor(v){ return v<33?'var(--green)':v<66?'var(--amber)':'var(--red)'; }
+
+/* ============================ RENDER ============================ */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const fmt=n=>n.toLocaleString('en-US');
+const t=(th,en)=> state.lang==='en'?en:th;
+
+/* ---- inline SVG icon library ---- */
+const IC={
+  report:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h5"/>',
+  plane:'<path d="M21 15.5v-2l-8-4.5V3.5a1.5 1.5 0 0 0-3 0V9l-8 4.5v2l8-2v3.5l-2 1.3V19l3.5-1 3.5 1v-.7L13 17v-3.5z"/>',
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  signal:'<path d="M4.5 12a7.5 7.5 0 0 1 15 0"/><path d="M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.4"/><path d="M12 13.4V21"/>',
+  drone:'<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><rect x="9" y="9" width="6" height="6" rx="1.3"/><path d="M8 8l1.2 1.2M16 8l-1.2 1.2M8 16l1.2-1.2M16 16l-1.2-1.2"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
+  clipcheck:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 13l2 2 4-4"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><polygon points="16.5,7.5 10.5,10.5 7.5,16.5 13.5,13.5"/>',
+  gauge:'<path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 19l4.5-5.5"/><circle cx="12" cy="19" r="1.3"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  calendar:'<rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M3 9.5h18M8 2v4M16 2v4"/>',
+  coins:'<ellipse cx="8.5" cy="7" rx="5.5" ry="2.7"/><path d="M3 7v4.5c0 1.5 2.5 2.7 5.5 2.7s5.5-1.2 5.5-2.7V7"/><path d="M14 11c2.4-.3 5-1.4 5-3.2v4.5c0 1.5-2.5 2.7-5.5 2.7-.8 0-1.6-.1-2.3-.3"/>',
+  trending:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 3-5.5 6.5-5.5S15.5 16.7 15.5 20"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M21.5 20c0-2.6-1.6-4.4-4-5"/>',
+  grid:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.3"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.3"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.3"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/>',
+  warn:'<path d="M12 3l9.5 16.5H2.5z"/><path d="M12 9.5v4.5M12 17.5h.01"/>',
+  star:'<polygon points="12,3 14.6,9 21,9.7 16.2,14.2 17.6,20.5 12,17.2 6.4,20.5 7.8,14.2 3,9.7 9.4,9"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5 5.5l-3 6.5V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3-6.5z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18"/>',
+  check:'<path d="M5 12.5l4.5 4.5L20 6.5"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  handoff:'<path d="M4 12h13M13 7l5 5-5 5"/><circle cx="20" cy="12" r="1"/>'
+};
+function icon(name,cls){return `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[name]||''}</svg>`;}
+
+/* deliverable visual metadata */
+const DMETA={
+  D1:{ic:'report',  c:'var(--c1)'},
+  D2:{ic:'plane',   c:'var(--c2)'},
+  D3:{ic:'cpu',     c:'var(--c4)'},
+  D4:{ic:'signal',  c:'var(--c3)'},
+  D5:{ic:'drone',   c:'var(--brand)'},
+  D6:{ic:'target',  c:'var(--c5)'},
+  D7:{ic:'clipcheck',c:'var(--green)'}
+};
+/* section header icons, matched by Thai keyword in the eyebrow */
+const SECICON=[['กลยุทธ์','compass'],['ติดตาม','gauge'],['สมรรถนะ','target'],['แจ้งเตือน','bell'],['ผลผลิต','box'],
+  ['Stage Gate','calendar'],['เส้นโค้ง','trending'],['ต้นทุน','coins'],['คุณค่า','handoff'],
+  ['ธรรมาภิบาล','shield'],['เบิกจ่าย','coins'],['ความเสี่ยง','warn'],['ทรัพยากร','users'],['เชื่อมต่อ','handoff'],['กรอบอ้างอิง','grid']];
+function injectSectionIcons(){
+  document.querySelectorAll('.card > .card-h').forEach(h=>{
+    if(h.querySelector('.sec-ico')) return;
+    const eb=h.querySelector('.eyebrow'); if(!eb) return;
+    const txt=eb.textContent||''; const m=SECICON.find(s=>txt.includes(s[0])); if(!m) return;
+    const inner=h.firstElementChild;
+    const wrap=document.createElement('div'); wrap.className='hd';
+    const ico=document.createElement('span'); ico.className='sec-ico'; ico.innerHTML=icon(m[1]);
+    inner.parentNode.insertBefore(wrap,inner); wrap.appendChild(ico); wrap.appendChild(inner);
+  });
+}
+function miniRing(pct,color,size){
+  const s=size||42,r=(s-8)/2,C=2*Math.PI*r,off=C*(1-pct/100);
+  return `<svg class="delring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">
+    <circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>
+    <circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
+      stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${s/2} ${s/2})"/>
+    <text x="${s/2}" y="${s/2+4}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${pct}</text></svg>`;
+}
+
+/* ---- needle gauge builder ---- */
+function polar(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx+r*Math.cos(a), cy-r*Math.sin(a)];}
+function gaugeArc(cx,cy,r,a0,a1,color,w){
+  const [x0,y0]=polar(cx,cy,r,a0),[x1,y1]=polar(cx,cy,r,a1);
+  const large=Math.abs(a1-a0)>180?1:0, sweep=a0>a1?1:0;
+  return `<path d="M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+}
+function gauge(o){
+  const W=210,H=132,cx=105,cy=106,r=80,sw=17;
+  const clamp=v=>Math.max(o.min,Math.min(o.max,v));
+  const f=v=>(clamp(v)-o.min)/(o.max-o.min);
+  const ang=v=>180*(1-f(v));
+  let g='';
+  g+=gaugeArc(cx,cy,r,180,0,'var(--line)',sw); // background track
+  let prev=o.min;
+  o.zones.forEach(z=>{ g+=gaugeArc(cx,cy,r,ang(prev),ang(z.to),z.color,sw); prev=z.to; });
+  // separator ticks between zones
+  let pv=o.min;
+  o.zones.slice(0,-1).forEach(z=>{ const[x1,y1]=polar(cx,cy,r+sw/2,ang(z.to)),[x2,y2]=polar(cx,cy,r-sw/2,ang(z.to));
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--panel)" stroke-width="2"/>`; pv=z.to;});
+  // minimum-requirement pin marker
+  if(o.marker!=null){ const [bx,by]=polar(cx,cy,r+sw/2+6,ang(o.marker));
+    g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="var(--ink)"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.4" fill="var(--panel)"/>`;}
+  // needle
+  const nc=o.needleColor||'var(--ink)';
+  const [nx,ny]=polar(cx,cy,r-12,ang(o.value));
+  const [tx,ty]=polar(cx,cy,7,ang(o.value)-90),[ux,uy]=polar(cx,cy,7,ang(o.value)+90);
+  g+=`<polygon points="${nx.toFixed(1)},${ny.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)} ${ux.toFixed(1)},${uy.toFixed(1)}" fill="${nc}"/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${nc}"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--panel)"/>`;
+  // center value
+  const vt=o.display!=null?o.display:(o.fmt?o.fmt(o.value):o.value);
+  g+=`<text x="${cx}" y="${cy-20}" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">${vt}</text>`;
+  if(o.unit) g+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="10.5" fill="var(--ink2)">${o.unit}</text>`;
+  // end labels
+  g+=`<text x="${cx-r-2}" y="${cy+13}" text-anchor="middle" font-size="9" fill="var(--ink2)">${o.minLbl!=null?o.minLbl:o.min}</text>`;
+  g+=`<text x="${cx+r+2}" y="${cy+13}" text-anchor="middle" font-size="9" fill="var(--ink2)">${o.maxLbl!=null?o.maxLbl:o.max}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:230px">${g}</svg>`;
+}
+const Z={r:'var(--red)',a:'var(--amber)',g:'var(--green)',b:'var(--brand2)',bl:'var(--c4)',gr:'var(--grey)'};
+
+/* technical target KPIs (design specs from proposal §2.3 & prototype spec) */
+const TECHKPI=[
+  {key:'altitude', ic:'plane', lab_th:'เพดานบิน',lab_en:'Flight ceiling', min:0,max:1.2, req:0.8, val:1.0, unit:'กม. / km',
+   zones:[{to:0.8,c:Z.r},{to:1.2,c:Z.g}], sub_th:'ออกแบบ 1.0 · ขั้นต่ำ ≥0.8',sub_en:'design 1.0 · min ≥0.8'},
+  {key:'range', ic:'signal', lab_th:'ระยะสื่อสาร',lab_en:'Comm range', min:0,max:8, req:5, val:5, unit:'กม. / km',
+   zones:[{to:5,c:Z.r},{to:8,c:Z.g}], sub_th:'≥5 กม. จากสถานีฐาน',sub_en:'≥5 km from base'},
+  {key:'endurance', ic:'clock', lab_th:'เวลาบินต่อเนื่อง',lab_en:'Endurance', min:0,max:60, req:30, val:45, unit:'นาที / min',
+   zones:[{to:30,c:Z.a},{to:60,c:Z.g}], sub_th:'30–60 นาที',sub_en:'30–60 min'},
+  {key:'datarate', ic:'cpu', lab_th:'อัตราข้อมูล',lab_en:'Data rate', min:0,max:2, req:1, val:1, unit:'Mbps @5.8GHz',
+   zones:[{to:1,c:Z.a},{to:2,c:Z.g}], sub_th:'≥1 Mbps',sub_en:'≥1 Mbps'}
+];
+
+function renderDeliverables(){
+  const grid=$('#delGrid'); grid.innerHTML='';
+  DATA.activities.forEach(a=>{
+    const d=state.del[a.id]; const m=DMETA[a.id];
+    const ringcol = d.pct>=100?'var(--green)':d.status==='delayed'?'var(--red)':d.status==='risk'?'var(--amber)':'var(--brand2)';
+    const card=document.createElement('div'); card.className='delcard';
+    card.innerHTML=`
+      <div class="accent" style="background:${m.c}"></div>
+      <div class="dtop">
+        <span class="dico" style="background:${m.c}">${icon(m.ic)}</span>
+        <div><div class="did">${a.id} · ${a.w}%</div>
+          <div class="chip" style="display:inline-block;margin-top:3px">${t(a.trl,a.trl)}</div></div>
+      </div>
+      <div class="dtitle">${t(a.th,a.en)}</div>
+      <div class="dmeta">
+        <span class="chip">${icon('calendar','ic')} ${t('เดือน','M')} ${a.mS}${a.mE>a.mS?'–'+a.mE:''}</span>
+        <span class="chip">${a.qty}</span>
+        <span class="chip">${t(a.owner,a.ownerEn)}</span>
+      </div>
+      <div class="drow">
+        ${miniRing(d.pct,ringcol)}
+        <div class="dctrl">
+          <select class="stsel" data-id="${a.id}">
+            ${Object.keys(STATUSES).map(k=>`<option value="${k}" ${k===d.status?'selected':''}>${t(STATUSES[k].th,STATUSES[k].en)}</option>`).join('')}
+          </select>
+          <input class="pct" type="number" min="0" max="100" data-id="${a.id}" value="${d.pct}">
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  $$('.stsel').forEach(s=> s.onchange=e=>{
+    const id=e.target.dataset.id; state.del[id].status=e.target.value;
+    if(STATUSES[e.target.value].pct!==undefined) state.del[id].pct=STATUSES[e.target.value].pct;
+    save(); renderAll();
+  });
+  $$('.pct').forEach(s=> s.onchange=e=>{
+    const id=e.target.dataset.id; let v=Math.max(0,Math.min(100,+e.target.value||0));
+    state.del[id].pct=v;
+    if(v>=100) state.del[id].status='done'; else if(v>0 && state.del[id].status==='planned') state.del[id].status='progress';
+    save(); renderAll();
+  });
+}
+
+function renderGantt(){
+  const T=$('#ganttTable');
+  let h='<thead><tr><th class="gact"><span class="th">กิจกรรม / ผลผลิต</span><span class="en">Activity / Output</span></th>';
+  for(let m=1;m<=12;m++) h+=`<th class="gmonth">${m}</th>`;
+  h+='</tr></thead><tbody>';
+  DATA.activities.forEach(a=>{
+    const d=state.del[a.id];
+    const barcol = d.pct>=100?'var(--green)':d.status==='delayed'?'var(--red)':d.status==='risk'?'linear-gradient(90deg,var(--amber),var(--c5))':'linear-gradient(90deg,var(--brand2),var(--accent))';
+    h+=`<tr><td class="gact"><b>${a.id}</b> ${t(a.th,a.en)}<div class="o">${t(a.trl,a.trl)} · ${a.w}% · ${t(a.owner,a.ownerEn)}</div></td>`;
+    for(let m=1;m<=12;m++){
+      const on = m>=a.mS && m<=a.mE;
+      const isNow = m===state.curMonth;
+      let style='position:relative;';
+      h+=`<td class="gcell" style="${style}">`;
+      if(on){
+        const left = m===a.mS?'2px':'0'; const right=m===a.mE?'2px':'0';
+        h+=`<div class="gbar" style="background:${barcol};margin-left:${left};margin-right:${right};border-radius:${m===a.mS?'5px':'0'} ${m===a.mE?'5px':'0'} ${m===a.mE?'5px':'0'} ${m===a.mS?'5px':'0'}"></div>`;
+      }
+      if(isNow) h+=`<div style="position:absolute;top:-3px;bottom:-3px;left:50%;width:2px;background:var(--red);z-index:3"></div>`;
+      h+=`</td>`;
+    }
+    h+='</tr>';
+  });
+  h+='</tbody>';
+  T.innerHTML=h;
+}
+
+function ragCompute(){
+  const act=actualPct(), plan=plannedToDate();
+  const anyDelayed=DATA.activities.some(a=>state.del[a.id].status==='delayed');
+  const anyRisk=DATA.activities.some(a=>state.del[a.id].status==='risk');
+  const notStarted=state.curMonth===0;
+  // schedule
+  let sched;
+  if(notStarted) sched={k:'blue',th:'รออนุมัติ',en:'Pending'};
+  else if(anyDelayed || act < plan-8) sched={k:'red',th:'ล่าช้า',en:'Behind'};
+  else if(act < plan-2) sched={k:'amber',th:'เฝ้าระวัง',en:'Watch'};
+  else sched={k:'green',th:'ตามแผน',en:'On track'};
+  // scope
+  const scope = anyDelayed?{k:'amber',th:'มีความเสี่ยง',en:'At risk'}:{k:'green',th:'ครบถ้วน',en:'Complete'};
+  // cost — burn vs plan
+  const spent=state.spent||0, burnPct=spent/100/(TOTAL/100)*100, planPct=plannedToDate();
+  const bvar=burnPct-planPct;
+  let cost;
+  if(notStarted) cost={k:'blue',th:'ตั้งฐานแล้ว',en:'Baselined'};
+  else if(bvar>15) cost={k:'red',th:'ใช้เกินแผน',en:'Over‑burn'};
+  else if(bvar>6||bvar<-15) cost={k:'amber',th:'คลาดจากแผน',en:'Off‑plan'};
+  else cost={k:'green',th:'ตามแผน',en:'On plan'};
+  // risk — composite index
+  const ri=riskIndex().total;
+  const risk = ri<33?{k:'green',th:'ต่ำ',en:'Low'}:ri<66?{k:'amber',th:'ปานกลาง',en:'Moderate'}:{k:'red',th:'สูง',en:'High'};
+  // value
+  const value={k:'green',th:'คุ้มค่าสูง',en:'Strong'};
+  // governance — awaiting funder confirmation
+  const gov={k:'amber',th:'รอยืนยัน',en:'Pending sign‑off'};
+  return {sched,scope,cost,risk,value,gov,act,plan,burnPct,riskIdx:ri};
+}
+
+function renderHealth(){
+  const r=ragCompute();
+  const tiles=[
+    {icon:'target', name_th:'ขอบเขต/สิ่งส่งมอบ',name_en:'Scope', v:r.scope, d_th:'7 สิ่งส่งมอบ ผูก TRL',d_en:'7 deliverables, TRL‑linked'},
+    {icon:'clock', name_th:'ตารางเวลา',name_en:'Schedule', v:r.sched, d_th:`จริง ${r.act.toFixed(0)}% · แผน ${r.plan.toFixed(0)}%`,d_en:`act ${r.act.toFixed(0)}% · plan ${r.plan.toFixed(0)}%`},
+    {icon:'coins', name_th:'ต้นทุน',name_en:'Cost', v:r.cost, d_th:`เบิก ${r.burnPct.toFixed(0)}% · แผน ${r.plan.toFixed(0)}%`,d_en:`burn ${r.burnPct.toFixed(0)}% · plan ${r.plan.toFixed(0)}%`},
+    {icon:'warn', name_th:'ความเสี่ยง/ประเด็น',name_en:'Risk/Issues', v:r.risk, d_th:`ดัชนี ${Math.round(r.riskIdx)}/100`,d_en:`index ${Math.round(r.riskIdx)}/100`},
+    {icon:'star', name_th:'คุณค่า',name_en:'Value', v:r.value, d_th:'NPV 40.1 ลบ. · BCR 3.84',d_en:'NPV 40.1M · BCR 3.84'},
+    {icon:'shield', name_th:'ธรรมาภิบาล',name_en:'Governance', v:r.gov, d_th:'Gate: อนุมัติ',d_en:'Gate: approval'}
+  ];
+  const colOf=k=>k==='blue'?'var(--brand2)':`var(--${k})`;
+  $('#healthTiles').innerHTML=tiles.map(x=>`
+    <div class="htile">
+      <div class="top">
+        <span style="display:flex;align-items:center;gap:7px">
+          <span style="width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--${x.v.k==='blue'?'bluebg':x.v.k+'bg'});color:${colOf(x.v.k)}">${icon(x.icon,'ic')}</span>
+          <span class="name">${t(x.name_th,x.name_en)}</span>
+        </span>
+        <span class="dot d-${x.v.k}"></span>
+      </div>
+      <div class="st" style="color:${colOf(x.v.k)}">${t(x.v.th,x.v.en)}</div>
+      <div class="desc">${t(x.d_th,x.d_en)}</div>
+    </div>`).join('');
+}
+
+function renderGauges(){
+  const r=ragCompute(); const act=r.act, plan=r.plan; const started=state.curMonth>0;
+  // 1) overall progress
+  const pcol = act>=70?Z.g:act>=40?Z.a:(act>0?Z.r:Z.gr);
+  const gProg=gauge({min:0,max:100,value:act,unit:'%',needleColor:pcol,marker:started?plan:null,
+    zones:[{to:40,c:Z.r},{to:70,c:Z.a},{to:100,c:Z.g}], fmt:v=>v.toFixed(0)});
+  // 2) SPI
+  const spi = plan>0? act/plan : null;
+  const scol = spi==null?Z.gr: spi>=0.98?Z.g: spi>=0.9?Z.a:Z.r;
+  const gSpi=gauge({min:0.5,max:1.5,value:spi==null?1:spi,needleColor:scol,marker:1.0,
+    zones:[{to:0.9,c:Z.r},{to:0.98,c:Z.a},{to:1.5,c:Z.g}], display: spi==null?'—':spi.toFixed(2),
+    unit:'SPI', minLbl:'0.5',maxLbl:'1.5'});
+  // 3) TRL reached
+  const trlDone = Math.max(4, ...DATA.activities.filter(a=>state.del[a.id].pct>=100).map(a=>parseInt(a.trl.match(/\d+/g).slice(-1)[0])), started?4:4);
+  const tcol = trlDone>=7?Z.a:Z.b;
+  const gTrl=gauge({min:4,max:9,value:trlDone,needleColor:tcol,marker:7,
+    zones:[{to:7,c:Z.b},{to:9,c:Z.a}], display:'TRL '+trlDone, unit:started?'ระดับปัจจุบัน / current':'เริ่มต้น / start'});
+  $('#gaugeRow').innerHTML=`
+    <div class="gcard"><div class="gtag" style="background:var(--${pcol===Z.gr?'greybg':pcol===Z.g?'greenbg':pcol===Z.a?'amberbg':'redbg'});color:${pcol}">${t('ถ่วงน้ำหนัก','weighted')}</div>
+      ${gProg}<div class="glab">${t('ความคืบหน้ารวม','Overall progress')}</div>
+      <div class="gsub">${t('จริง','actual')} ${act.toFixed(0)}% · ${t('แผน','plan')} ${plan.toFixed(0)}%</div></div>
+    <div class="gcard"><div class="gtag" style="background:var(--${scol===Z.gr?'greybg':scol===Z.g?'greenbg':scol===Z.a?'amberbg':'redbg'});color:${scol}">${spi==null?t('รออนุมัติ','pending'):spi>=0.98?t('ตามแผน','on track'):spi>=0.9?t('เฝ้าระวัง','watch'):t('ล่าช้า','behind')}</div>
+      ${gSpi}<div class="glab">${t('ดัชนีตารางเวลา (SPI)','Schedule Index (SPI)')}</div>
+      <div class="gsub">${t('จริง ÷ แผน · 1.0 = ตามแผน','actual ÷ plan · 1.0 = on track')}</div></div>
+    <div class="gcard"><div class="gtag" style="background:var(--bluebg);color:${tcol}">4 → 7 → 9</div>
+      ${gTrl}<div class="glab">${t('ระดับความพร้อมเทคโนโลยี','Technology Readiness')}</div>
+      <div class="gsub">${t('ในโครงการ 4–7 · เชิงพาณิชย์ 7–9','in‑project 4–7 · commercial 7–9')}</div></div>`;
+}
+
+function renderTechKPIs(){
+  const M=state.techkpi||{};
+  $('#techGrid').innerHTML=TECHKPI.map(k=>{
+    const raw=M[k.key]; const hasMeas = raw!=null && raw!=='' && !isNaN(+raw);
+    const val = hasMeas? +raw : k.val;
+    const pass = val>=k.req;
+    const g=gauge({min:k.min,max:k.max,value:val,needleColor:hasMeas?(pass?Z.g:Z.r):(pass?Z.g:Z.a),marker:k.req,
+      zones:k.zones, fmt:v=> (v%1===0?v:(+v).toFixed(1)), unit:k.unit});
+    const tag = hasMeas
+      ? `<span style="background:var(--${pass?'greenbg':'redbg'});color:${pass?'var(--green)':'var(--red)'};padding:2px 7px;border-radius:999px">${t('วัดได้','measured')}</span>`
+      : `<span style="background:var(--bluebg);color:var(--brand2);display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:999px">${icon(k.ic,'ic')} <span style="font-size:9px">${t('เป้าหมาย','target')}</span></span>`;
+    return `<div class="gcard">
+      <div class="gtag">${tag}</div>
+      ${g}<div class="glab">${t(k.lab_th,k.lab_en)}</div>
+      <div class="gsub">${t(k.sub_th,k.sub_en)}</div></div>`;
+  }).join('');
+}
+
+/* value-KPI hurdle meters (NPV / BCR / IRR / Payback / TRL) */
+const KM=[
+  {w:80,c:Z.g},                    // NPV 40.1 / 50M
+  {w:77,c:Z.g,mk:20},              // BCR 3.84 / 5 · breakeven pin @1.0
+  {w:92,c:Z.g,mk:8},               // IRR 110.5 / 120 · hurdle pin @10%
+  {w:52,c:Z.g,mk:60},              // Payback 2.6 / 5 · target pin @3yr
+  {w:60,c:Z.a}                     // TRL uplift +3 / 5
+];
+function renderKpiMeters(){
+  document.querySelectorAll('.card .kpis .kpi').forEach((el,i)=>{
+    const cfg=KM[i]; if(!cfg) return;
+    const old=el.querySelector('.bar'); if(old) old.remove();
+    const ex=el.querySelector('.kmeter'); if(ex) ex.remove();
+    const m=document.createElement('div'); m.className='kmeter';
+    m.innerHTML=`<span style="width:${cfg.w}%;background:${cfg.c}"></span>${cfg.mk!=null?`<i style="left:${cfg.mk}%"></i>`:''}`;
+    el.appendChild(m);
+  });
+}
+
+function renderBurn(){
+  const started=state.curMonth>0;
+  const spent=state.spent||0;
+  const burnPct=spent/TOTAL*100;
+  const planPct=PLAN[state.curMonth];
+  const prog=actualPct();
+  const cpi = burnPct>0? prog/burnPct : null;
+  // gauge 1 — budget used vs plan
+  const varr=burnPct-planPct;
+  const bcol = !started?Z.gr : Math.abs(varr)<=6?Z.g : varr>15?Z.r : varr>6?Z.a : Z.b;
+  const gUsed=gauge({min:0,max:100,value:burnPct,unit:t('% ของงบ','% of budget'),needleColor:bcol,
+    marker: started?planPct:null, zones:[{to:70,c:Z.b},{to:90,c:Z.a},{to:100,c:Z.r}], fmt:v=>v.toFixed(0)});
+  // gauge 2 — CPI (cost performance = value delivered ÷ spend)
+  const ccol = cpi==null?Z.gr : (cpi>=0.9&&cpi<=1.15)?Z.g : cpi<0.9?Z.r:Z.a;
+  const gCpi=gauge({min:0,max:1.6,value:cpi==null?1:Math.min(cpi,1.6),needleColor:ccol,marker:1.0,
+    zones:[{to:0.9,c:Z.r},{to:1.15,c:Z.g},{to:1.6,c:Z.a}], display:cpi==null?'—':cpi.toFixed(2),
+    unit:'CPI', minLbl:'0',maxLbl:'1.6'});
+  const bstat = !started?{th:'ยังไม่เริ่ม',en:'not started',k:'gr'} : varr>15?{th:'ใช้เกินแผน',en:'over‑burn',k:'r'} : varr>6?{th:'เบิกเร็วกว่าแผน',en:'ahead',k:'a'} : varr<-15?{th:'เบิกช้ากว่าแผน',en:'under‑burn',k:'b'} : {th:'ตามแผน',en:'on plan',k:'g'};
+  const bg={r:'redbg',a:'amberbg',g:'greenbg',b:'bluebg',gr:'greybg'}, fg={r:'var(--red)',a:'var(--amber)',g:'var(--green)',b:'var(--brand2)',gr:'var(--grey)'};
+  $('#burnGauges').innerHTML=`
+    <div class="gcard"><div class="gtag" style="background:var(--${bg[bstat.k]});color:${fg[bstat.k]}">${t(bstat.th,bstat.en)}</div>
+      ${gUsed}<div class="glab">${t('ใช้จ่ายสะสม','Budget used')}</div>
+      <div class="gsub">${t('จริง','act')} ${fmt(Math.round(spent))} · ${t('แผน','plan')} ${fmt(Math.round(plannedSpend(state.curMonth)))} ฿</div></div>
+    <div class="gcard"><div class="gtag" style="background:var(--${cpi==null?'greybg':ccol===Z.g?'greenbg':ccol===Z.r?'redbg':'amberbg'});color:${cpi==null?'var(--grey)':ccol}">${cpi==null?t('รอข้อมูล','no data'):cpi>=1?t('คุ้มค่า','efficient'):t('ต้นทุนสูง','over cost')}</div>
+      ${gCpi}<div class="glab">${t('ประสิทธิภาพต้นทุน','Cost performance')}</div>
+      <div class="gsub">${t('งานที่ได้ ÷ เงินที่ใช้ · ≥1 = ดี','value ÷ spend · ≥1 = good')}</div></div>`;
+  // installment rows
+  $('#installments').innerHTML=INSTALLMENTS.map(it=>{
+    const released = (state.released||[]).includes(it.n) || (started && state.curMonth>=it.m);
+    const upcoming = started && !released && (it.m-state.curMonth)<=1;
+    const st = released?{th:'เบิกจ่ายแล้ว',en:'released',k:'g'} : upcoming?{th:'ใกล้ถึงกำหนด',en:'upcoming',k:'a'} : {th:'รอเบิกจ่าย',en:'pending',k:'gr'};
+    const pct=(it.amt/TOTAL*100);
+    return `<div style="margin-bottom:11px">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+        <b>${t('งวดที่','Installment')} ${it.n} · ${t('เดือน','M')} ${it.m}</b>
+        <span><b>${fmt(it.amt)}</b> ฿ <span class="pill p-${st.k==='g'?'green':st.k==='a'?'amber':'grey'}" style="margin-left:5px">${t(st.th,st.en)}</span></span></div>
+      <div class="tt" style="height:11px;border-radius:6px;background:var(--line);position:relative;overflow:hidden">
+        <div style="position:absolute;left:0;top:0;height:100%;width:${pct}%;background:${released?'var(--green)':upcoming?'var(--amber)':'var(--grey)'};opacity:${released?1:.5};border-radius:6px"></div></div></div>`;
+  }).join('');
+}
+
+function renderRisk(){
+  const R=riskIndex(); const col=riskColor(R.total);
+  const g=gauge({min:0,max:100,value:R.total,needleColor:col,
+    zones:[{to:33,c:Z.g},{to:66,c:Z.a},{to:100,c:Z.r}], display:Math.round(R.total),
+    unit:'Risk Index', minLbl:t('ต่ำ','low'),maxLbl:t('สูง','high')});
+  const lvl = R.total<33?{th:'ความเสี่ยงต่ำ',en:'Low risk'}:R.total<66?{th:'ความเสี่ยงปานกลาง',en:'Moderate risk'}:{th:'ความเสี่ยงสูง',en:'High risk'};
+  const bars=R.factors.map(f=>`
+    <div class="tbar-row"><span class="lab">${t(f.th,f.en)} <span class="tiny muted">·${Math.round(f.w*100)}%</span></span>
+      <div class="tbar-track"><div class="tbar-fill" style="width:${f.v}%;background:${riskColor(f.v)}">${Math.round(f.v)}</div></div></div>`).join('');
+  $('#riskCard').innerHTML=`
+    <div style="text-align:center">${g}
+      <div style="font-weight:800;color:${col};font-size:16px">${t(lvl.th,lvl.en)} · ${Math.round(R.total)}/100</div>
+      <div class="small muted" style="margin-bottom:4px">${t('ถ่วงน้ำหนักจาก 6 ปัจจัย (เขียว<33 · เหลือง 33–66 · แดง>66)','weighted from 6 factors')}</div>
+    </div>
+    <div class="divider"></div>${bars}`;
+}
+
+function renderAlerts(){
+  const r=ragCompute(); const A=[]; const notStarted=state.curMonth===0;
+  // governance pending
+  A.push({lvl:'amber',t_th:'ข้อเสนอแนะ 3 ฝ่าย: แก้ไขครบทั้ง 4 ประเด็น — รอผู้ให้ทุนยืนยัน (☐ ยังไม่ติ๊ก)',
+          t_en:'3‑party review: all 4 items addressed — awaiting funder confirmation',
+          d_th:'ยืนยันผลการประเมินก่อนเข้าสัญญา', d_en:'Confirm assessment before contracting'});
+  if(notStarted) A.push({lvl:'blue',t_th:'โครงการอยู่ที่ Stage Gate “อนุมัติ” — ยังไม่เริ่มดำเนินการ',
+          t_en:'Project at “Approval” stage gate — execution not started',
+          d_th:'ตั้งวันเริ่มโครงการ (Kickoff) เพื่อเปิดการติดตามตารางเวลา', d_en:'Set a kickoff date to activate schedule tracking'});
+  // deadline
+  A.push({lvl:'blue',t_th:'กำหนดส่งเอกสารแก้ไขถึงผู้ให้ทุน: 4 มิ.ย. 2569 → [อีเมลผู้ประสานงาน / coordinator email]',
+          t_en:'Revision due to funder: 4 Jun 2026 → [อีเมลผู้ประสานงาน / coordinator email]', d_th:'',d_en:''});
+  // delayed deliverables
+  DATA.activities.forEach(a=>{
+    const d=state.del[a.id];
+    if(d.status==='delayed') A.push({lvl:'red',t_th:`${a.id} ล่าช้า: ${a.th}`,t_en:`${a.id} delayed: ${a.en}`,
+        d_th:`ตามแผนเดือน ${a.mS}–${a.mE} · TRL gate เสี่ยง`,d_en:`planned M${a.mS}–${a.mE} · TRL gate at risk`});
+    else if(d.status==='risk') A.push({lvl:'amber',t_th:`${a.id} เสี่ยง: ${a.th}`,t_en:`${a.id} at risk: ${a.en}`,
+        d_th:`เฝ้าระวังเดือน ${a.mS}–${a.mE}`,d_en:`watch M${a.mS}–${a.mE}`});
+    // overdue: past end month but not done
+    if(!notStarted && state.curMonth>a.mE && d.pct<100) A.push({lvl:'red',
+        t_th:`${a.id} เกินกำหนด: ควรเสร็จภายในเดือน ${a.mE} แต่คืบหน้าเพียง ${d.pct}%`,
+        t_en:`${a.id} overdue: due by M${a.mE}, only ${d.pct}% complete`, d_th:'',d_en:''});
+  });
+  // burn-rate
+  const _sp=state.spent||0, _bp=_sp/TOTAL*100, _pp=PLAN[state.curMonth];
+  if(!notStarted && _bp>_pp+15) A.push({lvl:'red',t_th:`เบิกจ่ายเกินแผน: ใช้ไป ${_bp.toFixed(0)}% แต่แผนอยู่ที่ ${_pp.toFixed(0)}%`,t_en:`Over‑burn: ${_bp.toFixed(0)}% spent vs ${_pp.toFixed(0)}% planned`,d_th:'ตรวจสอบการใช้จ่ายและประสิทธิภาพต้นทุน (CPI)',d_en:'review spend & cost performance (CPI)'});
+  // composite risk
+  const _ri=riskIndex().total;
+  if(_ri>=66) A.push({lvl:'red',t_th:`ดัชนีความเสี่ยงรวมสูง (${Math.round(_ri)}/100)`,t_en:`High composite risk (${Math.round(_ri)}/100)`,d_th:'ทบทวนปัจจัยที่ถ่วงน้ำหนักสูง (เทคโนโลยี/ตารางเวลา)',d_en:'review top‑weighted factors (tech/schedule)'});
+  else if(_ri>=33 && notStarted) A.push({lvl:'amber',t_th:`ความเสี่ยงตั้งต้นปานกลาง (${Math.round(_ri)}/100) — ความเสี่ยงเทคโนโลยี TRL 4→7 ใน 12 เดือน`,t_en:`Moderate baseline risk (${Math.round(_ri)}/100) — TRL 4→7 in 12 months`,d_th:'',d_en:''});
+  // disbursement gate
+  if(state.curMonth>=5 && state.curMonth<=7) A.push({lvl:'blue',t_th:'ใกล้ Gate เบิกจ่ายงวดที่ 1 (~เดือน 6) — เตรียมรายงานความก้าวหน้า',
+        t_en:'Approaching installment‑1 gate (~M6) — prepare progress report',d_th:'',d_en:''});
+  if(state.curMonth>=11) A.push({lvl:'amber',t_th:'ใกล้ปิดโครงการ (เดือน 12) — เตรียมรายงานฉบับสมบูรณ์ + เบิกงวดสุดท้าย + Overhead',
+        t_en:'Nearing closeout (M12) — final report + last installment + overhead',d_th:'',d_en:''});
+  if(A.length===0) A.push({lvl:'green',t_th:'ไม่มีสัญญาณเตือน — ทุกมิติอยู่ในเกณฑ์',t_en:'No alerts — all dimensions within tolerance',d_th:'',d_en:''});
+
+  $('#alerts').innerHTML=A.map(x=>`
+    <div class="alert a-${x.lvl}">
+      <div class="ico">${x.lvl==='red'?'!':x.lvl==='amber'?'▲':x.lvl==='green'?'✓':'i'}</div>
+      <div class="txt"><b>${t(x.t_th,x.t_en)}</b>${(t(x.d_th,x.d_en))?`<div class="d">${t(x.d_th,x.d_en)}</div>`:''}</div>
+    </div>`).join('');
+}
+
+function renderFunding(){
+  const total=DATA.funding.reduce((s,f)=>s+f.val,0);
+  // donut
+  let ang=-90; const cx=75,cy=75,r=52,sw=22; let paths='';
+  DATA.funding.forEach(f=>{
+    const frac=f.val/total, a2=ang+frac*360;
+    const rad=x=>x*Math.PI/180;
+    const x1=cx+r*Math.cos(rad(ang)), y1=cy+r*Math.sin(rad(ang));
+    const x2=cx+r*Math.cos(rad(a2)), y2=cy+r*Math.sin(rad(a2));
+    const large=frac>0.5?1:0;
+    paths+=`<path d="M${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="${f.color}" stroke-width="${sw}"/>`;
+    ang=a2;
+  });
+  $('#donut').innerHTML=paths+`<text x="75" y="70" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">8.90</text><text x="75" y="88" text-anchor="middle" font-size="10" fill="var(--ink2)">${t('ล้านบาท','M฿')}</text>`;
+  $('#fundLegend').innerHTML=DATA.funding.map(f=>`
+    <span class="li"><span class="sw" style="background:${f.color}"></span>
+    <span>${t(f.th,f.en)} — <b>${fmt(f.val)}</b> (${(f.val/total*100).toFixed(1)}%)</span></span>`).join('');
+  // category bars
+  $('#catBars').innerHTML=DATA.categories.map(c=>`
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px">
+      <span style="flex:1;font-size:12px">${t(c.th,c.en)}</span>
+      <div class="mini" style="width:110px"><span style="width:${c.pct/33*100}%;background:${c.color}"></span></div>
+      <b style="font-size:12px;width:38px;text-align:right">${c.pct}%</b>
+    </div>`).join('');
+}
+
+function renderPathway(){
+  const P=DATA.pathway;
+  const cols=[['input','ปัจจัยนำเข้า','Input','var(--c6)','inbox'],['output','ผลผลิต','Output','var(--c2)','box'],
+              ['outcome','ผลลัพธ์','Outcome','var(--c3)','handoff'],['impact','ผลกระทบ','Impact','var(--c1)','globe']];
+  $('#pathway').innerHTML=cols.map((c,i)=>`
+    <div class="pw">
+      <span class="pw-ic" style="background:${c[3]}">${icon(c[4])}</span>
+      <h4 style="color:${c[3]}">${t(c[1],c[2])}</h4>
+      <ul class="iconlist">${(state.lang==='en'?P[c[0]].en:P[c[0]].th).map(x=>`<li>${icon('check')}<span>${x}</span></li>`).join('')}</ul>
+      ${i<3?'<span class="arrow">→</span>':''}
+    </div>`).join('');
+}
+function renderTRL(){
+  const steps=[
+    {n:'4',lb_th:'เริ่มโครงการ',lb_en:'Start',d_th:'พิสูจน์แนวคิดในห้องปฏิบัติการ',d_en:'Concept validated in lab',ph:0},
+    {n:'5',lb_th:'',lb_en:'',d_th:'ต้นแบบส่วนประกอบในสภาพจำลอง',d_en:'Components in relevant env.',ph:0},
+    {n:'6',lb_th:'',lb_en:'',d_th:'ต้นแบบบูรณาการ ทดสอบภาคสนาม',d_en:'Integrated prototype, field test',ph:0},
+    {n:'7',lb_th:'สิ้นสุดโครงการ',lb_en:'Project end',d_th:'สาธิตในสภาพแวดล้อมจริง',d_en:'Demo in operational env.',ph:0},
+    {n:'8',lb_th:'ปีที่ 2–3',lb_en:'Year 2–3',d_th:'ผลิตภัณฑ์เชิงพาณิชย์รุ่นแรก',d_en:'First commercial product',ph:1},
+    {n:'9',lb_th:'ปีที่ 4–5',lb_en:'Year 4–5',d_th:'ผลิต+ขยายตลาดอาเซียน · SRL 9',d_en:'Scale-up + ASEAN · SRL 9',ph:1}
+  ];
+  // in-project TRL reached is inferred from completed deliverables' TRL
+  const trlDone = Math.max(4, ...DATA.activities.filter(a=>state.del[a.id].pct>=100).map(a=>parseInt(a.trl.match(/\d+/g).slice(-1)[0])));
+  let h='';
+  steps.forEach((s,i)=>{
+    const inProj=s.ph===0;
+    const reached = inProj && (+s.n)<=trlDone && state.curMonth>0;
+    const col = inProj?'var(--brand2)':'var(--c5)';
+    h+=`<div class="trl-step ${reached?'on':''}">
+      <div class="tbadge phase-tag" style="background:${inProj?'var(--bluebg)':'var(--amberbg)'};color:${col}">${inProj?t('ในโครงการ','In‑project'):t('เชิงพาณิชย์','Commercial')}</div>
+      <div class="tl">${s.lb_th?t(s.lb_th,s.lb_en):'&nbsp;'}</div>
+      <div class="tn" style="color:${col}">TRL ${s.n} ${reached?icon('check','ic'):''}</div>
+      <div class="td">${t(s.d_th,s.d_en)}</div>
+      <div class="tfill" style="width:${reached?100:0}%;background:${col}"></div>
+    </div>`;
+    if(i<steps.length-1) h+=`<span class="trl-arrow">${icon('handoff')}</span>`;
+  });
+  $('#trlTrack').innerHTML=h;
+}
+function renderWaterfall(){
+  const W=520,H=118,base=94,maxV=11466400;
+  const sc=v=>(v/maxV)*72;
+  const items=[
+    {lb_th:'งบเดิม',lb_en:'Original',val:11466400,y:base-sc(11466400),h:sc(11466400),col:'var(--c6)',showVal:true},
+    {lb_th:'ปรับลด',lb_en:'Reduction',val:-2567400,y:base-sc(11466400),h:sc(2567400),col:'var(--red)',showVal:true,neg:true},
+    {lb_th:'งบใหม่',lb_en:'Revised',val:8899000,y:base-sc(8899000),h:sc(8899000),col:'var(--brand)',showVal:true}
+  ];
+  const bw=96,gap=(W-bw*3)/4;
+  let g='';
+  items.forEach((it,i)=>{
+    const x=gap+(bw+gap)*i;
+    g+=`<rect x="${x}" y="${it.y}" width="${bw}" height="${Math.max(2,it.h)}" rx="4" fill="${it.col}"/>`;
+    g+=`<text x="${x+bw/2}" y="${it.y-6}" text-anchor="middle" font-size="12" font-weight="800" fill="${it.neg?'var(--red)':'var(--ink)'}">${it.neg?'−':''}${(Math.abs(it.val)/1000000).toFixed(2)}M</text>`;
+    g+=`<text x="${x+bw/2}" y="${base+15}" text-anchor="middle" font-size="11" fill="var(--ink2)">${t(it.lb_th,it.lb_en)}</text>`;
+    // connector dashed line
+    if(i<2){ const nx=gap+(bw+gap)*(i+1); const yline=(i===0)?base-sc(11466400):base-sc(8899000); g+=`<line x1="${x+bw}" y1="${yline}" x2="${nx}" y2="${yline}" stroke="var(--ink2)" stroke-dasharray="3 3" opacity=".5"/>`; }
+  });
+  g+=`<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--line)"/>`;
+  $('#waterfall').innerHTML=g;
+}
+
+function renderBenefit(){
+  const B=DATA.benefits, W=560,H=180,pad=34, plotW=W-pad-10, plotH=H-pad-24;
+  const maxV=30000000; const bw=plotW/B.length;
+  let g=`<line x1="${pad}" y1="${H-24}" x2="${W}" y2="${H-24}" stroke="var(--line)"/>`;
+  // gridlines
+  [10000000,20000000,30000000].forEach(v=>{
+    const y=(H-24)-(v/maxV)*plotH;
+    g+=`<line x1="${pad}" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${pad-4}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--ink2)">${v/1000000}M</text>`;
+  });
+  let benefitPts='';
+  B.forEach((d,i)=>{
+    const x=pad+bw*i+bw/2;
+    const bh=(d.b/maxV)*plotH, ch=(d.c/maxV)*plotH;
+    // benefit bar
+    g+=`<rect x="${x-14}" y="${(H-24)-bh}" width="13" height="${bh}" fill="var(--c3)" rx="2"/>`;
+    // cost bar
+    g+=`<rect x="${x+1}" y="${(H-24)-ch}" width="13" height="${ch}" fill="var(--c5)" rx="2"/>`;
+    g+=`<text x="${x}" y="${H-10}" text-anchor="middle" font-size="10" fill="var(--ink2)">${t('ปี','Y')}${d.y}</text>`;
+  });
+  g+=`<rect x="${pad}" y="6" width="10" height="10" fill="var(--c3)" rx="2"/><text x="${pad+14}" y="15" font-size="10" fill="var(--ink)">${t('ผลประโยชน์','Benefit')}</text>`;
+  g+=`<rect x="${pad+90}" y="6" width="10" height="10" fill="var(--c5)" rx="2"/><text x="${pad+104}" y="15" font-size="10" fill="var(--ink)">${t('ต้นทุน','Cost')}</text>`;
+  g+=`<text x="${W-4}" y="15" text-anchor="end" font-size="10" fill="var(--ink2)">${t('รวม 5 ปี: ผลประโยชน์ 78 ลบ. / ต้นทุน 17.5 ลบ.','5yr: benefit 78M / cost 17.5M')}</text>`;
+  $('#benefitChart').innerHTML=g;
+}
+
+function renderSCurve(){
+  const W=460,H=230,padL=32,padB=26,padT=10,padR=10;
+  const plotW=W-padL-padR, plotH=H-padB-padT;
+  const X=m=>padL+(m/12)*plotW, Y=p=>padT+plotH-(p/100)*plotH;
+  let g='';
+  [0,25,50,75,100].forEach(p=>{ const y=Y(p); g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${padL-4}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--ink2)">${p}</text>`;});
+  for(let m=0;m<=12;m+=2){ g+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--ink2)">${m}</text>`; }
+  // planned line
+  let pl=''; for(let m=0;m<=12;m++) pl+=`${m===0?'M':'L'}${X(m)} ${Y(PLAN[m])} `;
+  g+=`<path d="${pl}" fill="none" stroke="var(--grey)" stroke-width="2.5" opacity=".8"/>`;
+  // actual: from 0..curMonth using actual overall pct at curMonth (single point curve to now)
+  const cm=state.curMonth, act=actualPct();
+  if(cm>0){
+    // simple: straight interpolation 0 -> act across months (represents realized progress)
+    let al=`M${X(0)} ${Y(0)} L${X(cm)} ${Y(act)}`;
+    g+=`<path d="${al}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>`;
+    g+=`<circle cx="${X(cm)}" cy="${Y(act)}" r="4" fill="var(--brand)"/>`;
+  }
+  // now line
+  if(cm>0) g+=`<line x1="${X(cm)}" y1="${padT}" x2="${X(cm)}" y2="${padT+plotH}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+  $('#scurve').innerHTML=g;
+}
+
+function renderIssues(){
+  $('#issues').innerHTML=DATA.issues.map((x,i)=>`
+    <div class="issue">
+      <div class="q"><span class="pill p-blue" style="margin-right:6px">${t('ผู้ให้ทุน','Funder')} #${i+1}</span>${t(x.q_th,x.q_en)}</div>
+      <div class="a">↳ <b>${t('นักวิจัย','Researcher')}:</b> ${t(x.a_th,x.a_en)}</div>
+      <div class="foot"><span class="pill p-green"><span class="dot d-green"></span> ${t('แก้ไขแล้ว (rev4)','Fixed (rev4)')}</span>
+      <span class="pill p-amber">${t('☐ รอผู้ให้ทุนยืนยัน','☐ awaiting funder')}</span></div>
+    </div>`).join('');
+}
+
+function renderTeam(){
+  $('#team').innerHTML=DATA.team.map(m=>{
+    const init=m.nm.replace(/ผศ\.|ดร\.|รศ\.|นาย|ศ\./g,'').trim().charAt(0);
+    return `<div class="member">
+      <div class="av" style="background:${m.c}">${init}</div>
+      <div style="flex:1;min-width:0">
+        <div class="nm">${m.nm}</div>
+        <div class="rl">${t(m.role_th,m.role_en)} · ${m.org}</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:6px">
+          <span class="tiny muted" style="width:30px">${t('เวลา','time')}</span>
+          <div class="mini" style="flex:1"><span style="width:${m.t}%;background:${m.c}"></span></div>
+          <b class="tiny" style="width:30px;text-align:right">${m.t}%</b>
+        </div>
+      </div>
+      <div class="alloc"><div><b style="color:var(--ink);font-size:15px">${m.r}%</b></div><div>${t('ความรับผิดชอบ','responsibility')}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderPPM(){
+  $('#ppmmap').innerHTML=DATA.ppm.map(x=>`
+    <div class="ppmrow"><div class="l"><span class="dot d-blue"></span>${t(x.l_th,x.l_en)}</div>
+    <div class="r">${t(x.r_th,x.r_en)}</div></div>`).join('');
+}
+
+function renderCurMonthLabel(){
+  const m=state.curMonth;
+  $('#curMonthLbl').innerHTML = m===0
+    ? `M0 · <span class="th">ยังไม่เริ่ม</span><span class="en">not started</span>`
+    : `M${m} · <span class="th">${PLAN[m].toFixed(0)}% ตามแผน</span><span class="en">${PLAN[m].toFixed(0)}% planned</span>`;
+}
+
+/* ---------- real-data import / export ---------- */
+const STMAP={};
+[['planned','planned','ยังไม่เริ่ม','notstarted','not started'],
+ ['progress','progress','inprogress','in progress','กำลังดำเนินการ','ดำเนินการ','ongoing'],
+ ['risk','risk','atrisk','at risk','เสี่ยง'],
+ ['delayed','delayed','delay','ล่าช้า'],
+ ['done','done','complete','completed','finished','เสร็จ','เสร็จสิ้น']
+].forEach(g=>{const canon=g[0]; g.forEach(x=>STMAP[x.replace(/\s+/g,'').toLowerCase()]=canon);});
+function normStatus(s){ if(s==null)return null; return STMAP[s.toString().replace(/\s+/g,'').toLowerCase()]||null; }
+function parseNum(x){ x=(x||'').toString().replace(/[, ฿]/g,''); const n=parseFloat(x); return isNaN(n)?0:n; }
+function parsePct(x){ x=(x||'').toString().trim(); if(x==='')return null; let n; if(x.endsWith('%'))n=parseFloat(x); else{ n=parseFloat(x); if(!isNaN(n)&&n>0&&n<=1)n*=100; } return isNaN(n)?null:Math.max(0,Math.min(100,n)); }
+function parseCSV(text){ const rows=[]; (text||'').replace(/\r/g,'').split('\n').forEach(line=>{
+  if(!line.trim()||line.trim().startsWith('#'))return; const out=[]; let cur='',q=false;
+  for(let i=0;i<line.length;i++){ const c=line[i]; if(c==='"')q=!q; else if(c===','&&!q){out.push(cur);cur='';} else cur+=c; }
+  out.push(cur); rows.push(out.map(x=>x.trim())); }); return rows; }
+function applyCsvRows(rows){
+  rows.forEach(r=>{ let sec=(r[0]||'').toLowerCase(), key=(r[1]||''), v=(r[2]||''), v2=(r[3]||'');
+    if(sec==='section'||sec==='')return;
+    if(sec==='deliverable'){ const id=key.toUpperCase(); if(!state.del[id])return;
+      const st=normStatus(v); if(st){ state.del[id].status=st; if(STATUSES[st].pct!==undefined)state.del[id].pct=STATUSES[st].pct; }
+      const p=parsePct(v2!==''?v2:(st?'':v)); if(p!=null)state.del[id].pct=p;
+      if(state.del[id].pct>=100)state.del[id].status='done'; else if(state.del[id].pct>0&&state.del[id].status==='planned')state.del[id].status='progress'; }
+    else if(sec==='meta'){ if(/month/.test(key))state.curMonth=Math.max(0,Math.min(12,parseInt(v)||0)); else if(/kickoff|start/.test(key))state.kickoff=v; }
+    else if(sec==='budget'){ if(/spen[dt]/.test(key))state.spent=parseNum(v); }
+    else if(sec==='installment'){ const n=parseInt(key); state.released=state.released||[];
+      const rel=/released|เบิก|จ่าย|yes|true|^1$/.test(v.toLowerCase());
+      if(rel){ if(!state.released.includes(n))state.released.push(n); } else state.released=state.released.filter(x=>x!==n); }
+    else if(sec==='techkpi'){ if(v!==''&&!isNaN(+v)){ state.techkpi=state.techkpi||{}; state.techkpi[key.toLowerCase()]=+v; } }
+  });
+}
+function applyImportObj(o){ const tr=o.tracking||o;
+  if(tr.curMonth!=null)state.curMonth=Math.max(0,Math.min(12,+tr.curMonth));
+  if(tr.spent!=null)state.spent=+tr.spent; if(tr.kickoff)state.kickoff=tr.kickoff;
+  if(tr.techkpi)state.techkpi=Object.assign(state.techkpi||{},tr.techkpi);
+  if(Array.isArray(tr.released))state.released=tr.released.slice();
+  if(tr.del)Object.keys(tr.del).forEach(id=>{ if(state.del[id])state.del[id]=Object.assign(state.del[id],tr.del[id]); }); }
+function doImport(text,name){ try{
+    const isJson=/\.json$/i.test(name)||/^\s*[{\[]/.test(text);
+    if(isJson)applyImportObj(JSON.parse(text)); else applyCsvRows(parseCSV(text));
+    save(); syncControls(); renderAll(); toast(t('นำเข้าข้อมูลสำเร็จ ✓','Imported ✓'));
+  }catch(e){ alert(t('นำเข้าไม่สำเร็จ: ','Import failed: ')+e.message); } }
+function exportTracking(){ const del={}; DATA.activities.forEach(a=>del[a.id]={status:state.del[a.id].status,pct:state.del[a.id].pct});
+  return {curMonth:state.curMonth,kickoff:state.kickoff||'',spent:state.spent||0,released:state.released||[],techkpi:state.techkpi||{},del}; }
+function buildTemplateCSV(){ const L=['section,key,value,value2',
+  '# ==== progress: value=status(done/progress/risk/delayed/planned) · value2=percent ===='];
+  DATA.activities.forEach(a=>L.push(`deliverable,${a.id},${state.del[a.id].status},${state.del[a.id].pct}`));
+  L.push('# ==== reporting month (1-12) / kickoff (YYYY-MM-DD) ====','meta,current_month,'+state.curMonth+',','meta,kickoff,'+(state.kickoff||'')+',');
+  L.push('# ==== budget actuals (baht) ====','budget,spent,'+(state.spent||0)+',');
+  INSTALLMENTS.forEach(it=>L.push(`installment,${it.n},${(state.released||[]).includes(it.n)?'released':'pending'},`));
+  L.push('# ==== measured performance after field tests D6/D7 ====');
+  TECHKPI.forEach(k=>L.push(`techkpi,${k.key},${(state.techkpi||{})[k.key]??''},`));
+  return L.join('\n'); }
+function download(name,text,mime){ const b=new Blob([text],{type:mime||'text/plain'}); const u=URL.createObjectURL(b);
+  const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1000); }
+function toast(msg){ const el=document.createElement('div'); el.textContent=msg;
+  el.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:10px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:99;font-size:13.5px;font-weight:600';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+function syncControls(){ $('#curMonth').value=state.curMonth; $('#spentInput').value=state.spent||0; $('#kickoff').value=state.kickoff||''; }
+const DATAMAP=[
+  ['%คืบหน้าสิ่งส่งมอบ D1–D7','%progress of D1–D7','NRIIS › รายงานความก้าวหน้า › ผลผลิตที่คาดว่าจะได้รับ','deliverable,D1..D7,status,%'],
+  ['เดือนรายงาน','reporting month','งวด/รอบรายงานความก้าวหน้า','meta,current_month,1–12'],
+  ['งบใช้จ่ายจริงสะสม','cumulative actual spend','NRIIS › การเงิน/การเบิกจ่าย · ใบสำคัญจ่าย','budget,spent,฿'],
+  ['สถานะงวดเบิกจ่าย','installment status','บพข. › อนุมัติเบิกจ่ายราย งวด','installment,1|2,released'],
+  ['สมรรถนะที่วัดได้','measured performance','ผลทดสอบภาคสนาม (D6/D7)','techkpi,altitude|range|endurance|datarate,ค่า'],
+  ['งบ/แหล่งทุน (baseline)','budget/funding','Excel งบประมาณ HAPS','build_ppm_data.py --budget …xlsx']
+];
+function renderDataConn(){
+  const b=$('#srcBadge'); const map={localStorage:['แก้ในหน้า (บันทึกแล้ว)','in‑page edits (saved)','p-blue'],file:['ไฟล์ ppm-data.js','ppm-data.js file','p-green'],default:['ค่าตั้งต้นจากข้อเสนอ','proposal defaults','p-grey']};
+  const m=map[dataSource]||map.default; b.className='pill '+m[2]; b.innerHTML='● '+t(m[0],m[1]);
+  $('#mapRows').innerHTML=DATAMAP.map(r=>`<tr><td><b>${t(r[0],r[1])}</b></td><td class="muted">${r[2]}</td><td><code style="font-size:11.5px">${r[3]}</code></td></tr>`).join('');
+}
+
+function renderAll(){
+  renderDeliverables(); renderTRL(); renderGantt(); renderHealth(); renderGauges();
+  renderTechKPIs(); renderKpiMeters(); renderAlerts();
+  renderFunding(); renderWaterfall(); renderBurn(); renderRisk(); renderPathway(); renderBenefit(); renderSCurve();
+  renderIssues(); renderTeam(); renderPPM(); renderDataConn(); renderCurMonthLabel();
+  injectSectionIcons();
+}
+
+/* ============================ CONTROLS ============================ */
+$('#curMonth').value=state.curMonth;
+$('#kickoff').value=state.kickoff||'';
+$('#spentInput').value=state.spent||0;
+$('#spentInput').onchange=e=>{ state.spent=Math.max(0,+e.target.value||0); save(); renderAll(); };
+$('#curMonth').oninput=e=>{ state.curMonth=+e.target.value; save(); renderAll(); };
+$('#kickoff').onchange=e=>{
+  state.kickoff=e.target.value;
+  if(e.target.value){ // auto-compute current month from today
+    const start=new Date(e.target.value), now=new Date('2026-07-24');
+    let mo=(now.getFullYear()-start.getFullYear())*12+(now.getMonth()-start.getMonth());
+    mo=Math.max(0,Math.min(12,mo+1)); if(now<start) mo=0;
+    state.curMonth=mo; $('#curMonth').value=mo;
+  }
+  save(); renderAll();
+};
+$('#langBtn').onclick=()=>{ state.lang = state.lang==='en'?'th':'en';
+  document.body.className = 'lang-'+state.lang; document.documentElement.lang=state.lang; save(); renderAll(); };
+$('#themeBtn').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next = cur==='dark'?'light':cur==='light'?'':'dark';
+  if(next) document.documentElement.setAttribute('data-theme',next); else document.documentElement.removeAttribute('data-theme');
+  state.theme=next; save();
+};
+$('#resetBtn').onclick=()=>{
+  if(confirm(t('รีเซ็ตสถานะและความคืบหน้าทั้งหมดกลับเป็นค่าเริ่มต้น?','Reset all statuses and progress to defaults?'))){
+    localStorage.removeItem(LS_KEY); state=loadState();
+    syncControls(); document.body.className='lang-'+state.lang; renderAll();
+  }
+};
+
+/* real-data connection controls */
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>doImport(r.result,f.name); r.readAsText(f); e.target.value=''; };
+$('#tmplBtn').onclick=()=>download('ppm-progress-template.csv', buildTemplateCSV(),'text/csv;charset=utf-8');
+$('#exportBtn').onclick=()=>download('ppm-state.json', JSON.stringify({tracking:exportTracking()},null,2),'application/json');
+$('#useFileBtn').onclick=()=>{ localStorage.removeItem(LS_KEY); state=loadState(); syncControls(); renderAll();
+  toast(dataSource==='file'?t('ใช้ข้อมูลจากไฟล์ ppm-data.js','Using ppm-data.js'):t('กลับสู่ค่าตั้งต้นจากข้อเสนอ','Using proposal defaults')); };
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{ e.preventDefault(); const f=e.dataTransfer.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>doImport(r.result,f.name); r.readAsText(f); });
+
+/* init */
+document.body.className='lang-'+(state.lang||'th');
+if(state.theme) document.documentElement.setAttribute('data-theme',state.theme);
+renderAll();
+</script>
+</body>
+</html>
